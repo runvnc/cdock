@@ -1,0 +1,23 @@
+# Quick smoke test: 8-track-sized USB4 cartridge shell for cdock
+units("mm")
+
+# Main 8-track-class cartridge body (100mm W x 133mm D x 20mm H)
+body = box(100, 133, 20)
+  | bevel("vertical", 3, segs=3)
+  | bevel("top_rim", 1.5, segs=2)
+  # Side guide rail grooves (left & right)
+  | cut(box(4, 120, 6), at=(-49, 4, 0))
+  | cut(box(4, 120, 6), at=(49, 4, 0))
+  # Rear recessed USB-C connector pocket + two alignment pin holes
+  | cut(box(20, 14, 10), at=(0, 62, 0))
+  | cut(cyl(2.5, 16, axis=y), at=(-28, 61, 0))
+  | cut(cyl(2.5, 16, axis=y), at=(28, 61, 0))
+  # Front finger pull / label recess
+  | cut(box(76, 3, 12), at=(0, -66, 0))
+  | mat("shell", color=(0.82, 0.78, 0.70), roughness=0.45)
+
+# Front cam-lever latch accent (cassette-futurist orange)
+latch = box(54, 4, 6)
+  | bevel("all", 0.8, segs=2)
+  | move(0, -66.5, -5)
+  | mat("accent", color=(0.90, 0.32, 0.12), roughness=0.35)

@@ -1,0 +1,157 @@
+# cdock — v4: Continuous Monolithic "Alien" / Syd Mead Spacecraft Console
+# - All spacecraft matte white with steel blue & teal accents (including keyboard)
+# - ONE continuous swept monolithic hull (no separate black boxy holders!)
+# - Gradual planar shifts from CRT brow -> waterfall sweep -> deeply dropped ergo deck
+# - Integrated sculpted central tenting ridge for split ergo keyboards (closer together, 2x lower)
+# - Nearly-vertical sleek Pepper's Ghost glass (18 deg off vertical)
+# Z=0 is top of desk; Y=0 is front edge of desk (Y>0 on desk, Y<0 cantilevered front)
+units("mm")
+
+# --- Reference Desk Slab (subtle translucent-like cool slate so white hull pops) ---
+desk_ref = box(600, 240, 26)
+  | move(0, 120, -13)
+  | mat("desk", color=(0.26, 0.28, 0.31), roughness=0.75)
+
+# --- Continuous Swept Monolithic Hull (2D side profile extruded across X = -230..230) ---
+# Profile defined in (x=Y, y=Z) plane with smooth multi-point curved corners,
+# extruded along Z in [-230, 230], beveled on BOTH left/right rims, then rotated to (X, Y, Z)
+hull_profile = [
+  (-174, -92),
+  (-172, -82),
+  (-164, -74),   # rounded palm rest front bullnose
+  (-42,  -72),   # rear of ergonomic keyboard deck
+  (-24,  -64),   # smooth lower waterfall fillet
+  (-14,  -46),
+  (-10,   12),   # gradual front waterfall bulkhead (hides desk edge!)
+  (0,     42),
+  (14,    62),   # sloped lower instrument fascia
+  (24,    76),   # instrument shoulder
+  (18,   152),   # gently sloped CRT front face
+  (22,   172),   # rounded CRT brow curve
+  (36,   184),
+  (104,  184),   # top of shallow-CRT hood
+  (124,  178),   # rounded rear CRT shoulder
+  (138,  158),   # gradual rear CRT slope
+  (146,   82),
+  (154,   72),   # rear cartridge bay deck front
+  (204,   68),   # rear cartridge bay deck back
+  (214,   56),
+  (218,   18),   # rear tail slope
+  (204,    0),   # rear desk contact
+  (0,      0),   # desk front-edge notch (hugs desktop!)
+  (0,    -96),   # hidden inner bulkhead behind desk lip
+  (-12, -102),
+  (-154,-102),   # smooth underbelly of dropped deck
+  (-168, -98)
+]
+
+monolith = extrude2d(hull_profile, -230, 230)
+  | bevel("top_rim", 12, segs=5)
+  | bevel("bottom_rim", 12, segs=5)
+  | rot(90, 0, 90)
+  | smooth(angle=42)
+  # Sculpted integrated central tenting ridge on the lower white deck (raises inner keyboard edges!)
+  | add(
+      box(120, 126, 32)
+        | bevel("all", 12, segs=5)
+        | move(0, -104, -74)
+    )
+  # Carve 3 rounded shallow-CRT display bays directly into the continuous white upper hood
+  | cut(box(130, 42, 82) | bevel("all", 14, segs=5), at=(-142, 24, 126))
+  | cut(box(112, 62, 82) | bevel("all", 14, segs=5), at=(0, 38, 126))
+  | cut(box(130, 42, 82) | bevel("all", 14, segs=5), at=(142, 24, 126))
+  # Carve 2x front-sloped USB4 8-track cartridge slots into the continuous white fascia
+  | cut(box(104, 34, 22) | bevel("all", 5, segs=4), at=(-116, 12, 26))
+  | cut(box(104, 34, 22) | bevel("all", 5, segs=4), at=(116, 12, 26))
+  # Carve 2x Direct M.2 cartridge bays into the rear-right deck
+  | cut(box(28, 66, 18) | bevel("all", 4, segs=3), at=(150, 176, 68))
+  | cut(box(28, 66, 18) | bevel("all", 4, segs=3), at=(186, 176, 68))
+  # Carve 1x Vertical PCIe 5.0 cartridge bay into the rear-center deck
+  | cut(box(126, 26, 22) | bevel("all", 5, segs=4), at=(0, 182, 68))
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.36)
+
+# --- Subtle Integrated Steel-Blue Side Accent Inlays (flush planar Aerospace detail) ---
+inlay_l = box(6, 148, 16) | bevel("all", 2.5, segs=3) | move(-229, 98, 38) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+inlay_r = box(6, 148, 16) | bevel("all", 2.5, segs=3) | move(229, 98, 38)  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+
+# --- Hidden Under-Desk Clamps (steel blue + teal thumbscrews, 100% hidden under desk) ---
+def make_clamp(xpos) = box(32, 92, 14) | bevel("all", 4, segs=3) | move(xpos, 46, -42)
+  | add(box(32, 18, 28) | bevel("all", 4, segs=3) | move(xpos, 4, -30))
+
+clamp_l = make_clamp(-160) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_r = make_clamp(160)  | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_knob_l = cyl(10, 20) | move(-160, 68, -42) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.3)
+clamp_knob_r = cyl(10, 20) | move(160, 68, -42)  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.3)
+
+# --- Integrated Ergonomic Split Keyboards (White sculpted housings + Steel Blue & Teal keys!) ---
+# Closer together (X = +/-102), 2x lower, inner central edge raised +15 deg seamlessly onto center ridge
+kb_left = box(132, 104, 12)
+  | bevel("all", 5, segs=4)
+  | rot(0, -15, -10)
+  | move(-102, -104, -56)
+  | mat("white_kb", color=(0.91, 0.92, 0.91), roughness=0.38)
+
+kb_right = box(132, 104, 12)
+  | bevel("all", 5, segs=4)
+  | rot(0, 15, 10)
+  | move(102, -104, -56)
+  | mat("white_kb", color=(0.91, 0.92, 0.91), roughness=0.38)
+
+# Steel-blue alpha keycap clusters
+keys_l = box(104, 62, 6) | bevel("all", 2.2, segs=3) | rot(0, -15, -10) | move(-104, -96, -47) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.40)
+keys_r = box(104, 62, 6) | bevel("all", 2.2, segs=3) | rot(0, 15, 10)  | move(104, -96, -47)  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.40)
+
+# Teal ergonomic thumb clusters & outer modifier strips
+thumb_l = box(38, 16, 6) | bevel("all", 2.2, segs=3) | rot(0, -15, -22) | move(-62, -134, -36) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.32)
+thumb_r = box(38, 16, 6) | bevel("all", 2.2, segs=3) | rot(0, 15, 22)   | move(62, -134, -36)  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.32)
+
+# Flush Steel-Blue Glass Touchpad integrated into the raised white center bridge
+touchpad = box(58, 68, 4)
+  | bevel("all", 1.8, segs=3)
+  | move(0, -104, -58)
+  | mat("pad_blue", color=(0.24, 0.36, 0.48), roughness=0.16)
+
+# --- 3-Tier Modular Cartridges (White bodies + Steel Blue & Teal accents) ---
+# 2x Fast USB4 8-Track-Style Cartridges (white shells, teal cam-lever latches)
+usb4_l = box(98, 104, 18) | bevel("all", 4.5, segs=4) | move(-116, 56, 26) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+usb4_r = box(98, 104, 18) | bevel("all", 4.5, segs=4) | move(116, 56, 26)  | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+latch_l = box(54, 5, 6) | bevel("all", 2.2, segs=3) | move(-116, 1, 22) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+latch_r = box(54, 5, 6) | bevel("all", 2.2, segs=3) | move(116, 1, 22)  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+# 2x Direct M.2 Compact Cartridges (steel-blue metallic shells with teal top cap)
+m2_1 = box(24, 62, 24) | bevel("all", 4, segs=4) | move(150, 176, 78) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.35, roughness=0.35)
+m2_2 = box(24, 62, 24) | bevel("all", 4, segs=4) | move(186, 176, 78) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.35, roughness=0.35)
+
+# 1x Vertical PCIe 5.0 Full-Size Cartridge (white aerospace shell + steel blue & teal stripes)
+pcie5_cart = box(120, 22, 78) | bevel("all", 5, segs=4) | move(0, 182, 104) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+pcie5_stripe = box(98, 24, 6) | bevel("all", 2, segs=3) | move(0, 182, 130) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+# --- Integrated Rounded Shallow-CRT Displays (Steel-Blue Bezels) ---
+# Left Small OLED
+oled_bezel = box(126, 8, 78) | bevel("all", 3.5, segs=4) | rot(6, 0, 0) | move(-142, 42, 126) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.35)
+oled_screen = box(114, 4, 68) | bevel("all", 1.8, segs=3) | rot(6, 0, 0) | move(-142, 38, 126) | mat("oled", color=(0.05, 0.10, 0.14), roughness=0.10, emissive=(0.04, 0.18, 0.22))
+
+# Right E-Paper
+epaper_bezel = box(126, 8, 78) | bevel("all", 3.5, segs=4) | rot(6, 0, 0) | move(142, 42, 126) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.35)
+epaper_screen = box(114, 4, 68) | bevel("all", 1.8, segs=3) | rot(6, 0, 0) | move(142, 38, 126) | mat("epaper", color=(0.90, 0.91, 0.89), roughness=0.82)
+
+# Center Sleek Pepper's Ghost 3D Parallax HUD (18 deg off vertical)
+hud_emitter = box(96, 38, 3)
+  | rot(-18, 0, 0)
+  | move(0, 56, 88)
+  | mat("hud_glow", color=(0.08, 0.34, 0.38), emissive=(0.10, 0.62, 0.64), roughness=0.15)
+
+peppers_glass = box(102, 2, 74)
+  | rot(18, 0, 0)
+  | move(0, 40, 126)
+  | mat("beamsplitter", color=(0.45, 0.82, 0.86), alpha=0.30, roughness=0.05)
+
+# Integrated Steel-Blue Head-Tracking Sensor Pill on CRT brow
+tracker_bar = box(58, 7, 8) | bevel("all", 3, segs=4) | move(0, 22, 174) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.32)
+tracker_l = cyl(2.6, 4, axis=y) | move(-14, 18, 174) | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+tracker_r = cyl(2.6, 4, axis=y) | move(14, 18, 174)  | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+
+# Subtle Front Console Controls (Steel Blue & Teal)
+knob_1 = cyl(7.5, 9, axis=y) | move(-30, 8, 52) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.32)
+knob_2 = cyl(7.5, 9, axis=y) | move(30, 8, 52)  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+led_bar = box(34, 4, 4.5) | bevel("all", 1.6, segs=3) | move(0, 10, 52) | mat("teal_glow", color=(0.14, 0.78, 0.76), emissive=(0.12, 0.72, 0.72), roughness=0.2)

@@ -1,0 +1,32 @@
+# cdock
+
+A modular, cassette-futurist desktop I/O console / control deck combining:
+- **Continuous monolithic spacecraft-white hull** (all-white + steel blue & teal accents, no flat vertical sides or horizontal top)
+- **Hidden interior-bottom desk-edge clamp** dropping an integrated split ergonomic mechanical keyboard + central touchpad ~90 mm below desk height (tucked partly under the desk overhang)
+- **3-tier modular cartridge system:** 2× hot-swap USB4 (guided floating USB-C + cam-lever latch), 2× compact Direct M.2, and 1× vertical direct-mount PCIe 5.0
+- **Triple display array:** Flush gently-curved shallow-CRT OLED (left), ceiling-mounted Pepper's Ghost 3D parallax hologram chamber with brow head-tracking (center), and flush gently-curved shallow-CRT e-paper display (right)
+
+![cdock v7 isometric render](cdock_helm_v7_iso.png)
+
+## Design Document
+See [DESIGN.md](DESIGN.md) for the full architecture, dimensions, optical layout, clamping mechanism, and open design questions.
+
+## CAD Models (`Sculta`)
+Models are written in [Sculta-Pipe](https://github.com/wrong-nebula/sculta) (`.sculta`) and exported to `.glb` + 4-view / isometric `.png` renders:
+- **`cdock_helm_v7.sculta`** — Latest smooth lofted monolith with flush gently-curved CRTs, individual 3-color sculpted keycaps, integrated flowing keyboard/trackpad deck, and hidden interior-bottom clamp
+- **`cdock_helm_v5.sculta` / `v6.sculta`** — Earlier lofted helm iterations
+- **`cdock_alien_v4.sculta`** — First continuous swept white monolith
+- **`cdock_integrated.sculta` / `v2` / `v3`** — Earlier retro-beige integrated console hood studies
+- **`cdock_articulated.sculta`** — Alternative jointed/articulated top-mounted display dock study
+- **`usb4_cartridge_test.sculta`** — 8-track-sized USB4 cartridge smoke test
+
+### Re-rendering a model
+```bash
+npx -y sculta-3d eval --strict --scene --out cdock_helm_v7.glb --render cdock_helm_v7.png --size 1024 cdock_helm_v7.sculta
+```
+
+### Local Gallery & Interactive 3D Viewer
+```bash
+python3 viewer.py
+# Open http://localhost:8765/ (or your LAN IP) for renders, formatted Markdown, and interactive 3D GLB viewing
+```

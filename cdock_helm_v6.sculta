@@ -1,0 +1,181 @@
+# cdock — v6: Smooth Monolithic Starship Helm
+# - High-graduation 15-slice lofted aerospace hull (silky smooth curves, NO vertical sides, NO horizontal top)
+# - Solid continuous waterfall connection across full width — front edge of desk is 100% hidden!
+# - Dropped ergonomic keyboard bay tucked PARTLY UNDER the desk overhang
+# - Left OLED with subtle CONCAVE CRT-style curved face
+# - Center CEILING-MOUNTED Pepper's Ghost 3D hologram bay (hidden ceiling OLED + 40-deg beam-splitter + physical emitter ring)
+# - All spacecraft matte white with steel blue & teal accents (including keyboards)
+# Z=0 is top of desk; Y=0 is front edge of desk (Y>0 on desk, Y<0 cantilevered front)
+units("mm")
+
+# --- Reference Desk Slab (starts at Y=2, cleanly behind the continuous white waterfall wall!) ---
+desk_ref = box(600, 230, 26)
+  | move(0, 117, -13)
+  | mat("desk", color=(0.24, 0.27, 0.30), roughness=0.75)
+
+# --- High-Graduation 2D Side Profile (34 smooth points for silky continuous curves) ---
+# Front waterfall face sits solidly at Y = -28..-22 across the desk-edge zone (Z = 0..-36),
+# guaranteeing a thick, unbroken white connection between upper console and lower ergo deck!
+base_prof = [
+  (-136, -86),
+  (-135, -78),
+  (-128, -71),
+  (-116, -68),
+  (-38,  -66),
+  (-24,  -62),
+  (-20,  -48),
+  (-24,  -26),   # solid continuous waterfall bridge in front of desk edge (Y < 0!)
+  (-26,   -4),
+  (-24,   22),
+  (-18,   48),   # sloped lower instrument fascia (USB4 slots)
+  (-8,    68),
+  (-4,    92),
+  (-4,   136),   # subtly canted display fascia
+  (0,    154),
+  (10,   167),   # smooth rounded brow
+  (26,   175),
+  (48,   179),   # crowned top crest (NO flat horizontal top!)
+  (74,   177),
+  (98,   170),   # continuous sloping rear display/cartridge spine
+  (120,  157),
+  (138,  139),
+  (153,  116),
+  (164,   88),
+  (170,   58),
+  (171,   28),
+  (164,    6),
+  (154,   -4),
+  (92,   -56),   # sweeping aerodynamic underbelly
+  (42,   -94),
+  (10,  -100),
+  (-98, -101),
+  (-118, -99),
+  (-130, -93)
+]
+
+# Smooth scaling helper around profile center (cy=24, cz=38)
+def slice_pts(sy, sz, dy, dz) = [(24 + (y - 24) * sy + dy, 38 + (z - 38) * sz + dz) for (y, z) in base_prof]
+
+# 15-slice smooth cosine-like loft along X (zero flat vertical sides, silky smooth shoulders!)
+_hull_loft = loft([
+  (-238, slice_pts(0.82, 0.78,  -2, -6)),
+  (-235, slice_pts(0.87, 0.84,  -1, -4)),
+  (-230, slice_pts(0.91, 0.89,   0, -2)),
+  (-222, slice_pts(0.95, 0.94,   0, -1)),
+  (-210, slice_pts(0.975,0.97,   0,  0)),
+  (-192, slice_pts(0.99, 0.99,   0,  1)),
+  (-150, slice_pts(0.998,1.005,  0,  2)),
+  (   0, slice_pts(1.00, 1.015,  0,  3)),
+  ( 150, slice_pts(0.998,1.005,  0,  2)),
+  ( 192, slice_pts(0.99, 0.99,   0,  1)),
+  ( 210, slice_pts(0.975,0.97,   0,  0)),
+  ( 222, slice_pts(0.95, 0.94,   0, -1)),
+  ( 230, slice_pts(0.91, 0.89,   0, -2)),
+  ( 235, slice_pts(0.87, 0.84,  -1, -4)),
+  ( 238, slice_pts(0.82, 0.78,  -2, -6))
+])
+  | rot(90, 0, 90)
+  | smooth(angle=65)
+
+monolith = _hull_loft
+  # Cut exact desk-edge slot starting at Y=2 (leaving thick solid white waterfall wall in front!)
+  | cut(box(620, 240, 28), at=(0, 122, -14))
+  # Carve deep, smooth ergonomic keyboard alcove extending PARTLY UNDER desk (Y = -126..+24)
+  | cut(box(356, 148, 56) | bevel("all", 16, segs=5), at=(0, -52, -52))
+  # Sculpt integrated white central tenting spine inside the ergonomic alcove
+  | add(box(92, 114, 28) | bevel("all", 13, segs=5) | move(0, -64, -74))
+  # Carve 3 integrated rounded shallow-CRT / Pepper's Ghost apertures into the curved front face
+  | cut(box(126, 48, 76) | bevel("all", 16, segs=5), at=(-136, 12, 118))
+  | cut(box(108, 76, 78) | bevel("all", 18, segs=5), at=(0, 26, 118))
+  | cut(box(126, 48, 76) | bevel("all", 16, segs=5), at=(136, 12, 118))
+  # Carve 2x flush USB4 cartridge slots into the curved lower instrument fascia
+  | cut(box(100, 34, 20) | bevel("all", 5, segs=4), at=(-112, -16, 26))
+  | cut(box(100, 34, 20) | bevel("all", 5, segs=4), at=(112, -16, 26))
+  # Carve integrated rear-spine cartridge bays (tight behind displays—no boxy shelf!)
+  | cut(box(122, 24, 34) | bevel("all", 5, segs=4), at=(0, 130, 136))
+  | cut(box(24, 52, 26) | bevel("all", 4, segs=3), at=(112, 132, 120))
+  | cut(box(24, 52, 26) | bevel("all", 4, segs=3), at=(144, 128, 116))
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+# --- Hidden Under-Desk Clamp Mechanism (100% hidden behind solid waterfall wall & under desk) ---
+clamp_l = box(28, 74, 12) | bevel("all", 3.5, segs=3) | move(-150, 62, -38) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_r = box(28, 74, 12) | bevel("all", 3.5, segs=3) | move(150, 62, -38)  | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_knob_l = cyl(9, 18) | move(-150, 82, -38) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.3)
+clamp_knob_r = cyl(9, 18) | move(150, 82, -38)  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.3)
+
+# --- Integrated Split Ergo Keyboards (partly under desk, closer together, +15 deg inner tenting) ---
+kb_left = box(124, 100, 11)
+  | bevel("all", 4.5, segs=4)
+  | rot(0, -15, -10)
+  | move(-96, -64, -56)
+  | mat("white_kb", color=(0.91, 0.92, 0.91), roughness=0.38)
+
+kb_right = box(124, 100, 11)
+  | bevel("all", 4.5, segs=4)
+  | rot(0, 15, 10)
+  | move(96, -64, -56)
+  | mat("white_kb", color=(0.91, 0.92, 0.91), roughness=0.38)
+
+# Steel-blue main keycap clusters + teal thumb clusters
+keys_l = box(96, 58, 5.5) | bevel("all", 2, segs=3) | rot(0, -15, -10) | move(-98, -56, -47) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+keys_r = box(96, 58, 5.5) | bevel("all", 2, segs=3) | rot(0, 15, 10)  | move(98, -56, -47)  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+
+thumb_l = box(36, 15, 5.5) | bevel("all", 2, segs=3) | rot(0, -15, -22) | move(-58, -94, -37) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+thumb_r = box(36, 15, 5.5) | bevel("all", 2, segs=3) | rot(0, 15, 22)   | move(58, -94, -37)  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+# Flush Steel-Blue Touchpad nestled into the white raised center bridge
+touchpad = box(54, 62, 4) | bevel("all", 1.8, segs=3) | move(0, -64, -59) | mat("pad_blue", color=(0.24, 0.36, 0.48), roughness=0.16)
+
+# --- Integrated 3-Tier Cartridges ---
+# 2x Fast USB4 Cartridges (flush in curved front instrument fascia, teal cam-lever latches)
+usb4_l = box(94, 96, 17) | bevel("all", 4.5, segs=4) | move(-112, 24, 26) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+usb4_r = box(94, 96, 17) | bevel("all", 4.5, segs=4) | move(112, 24, 26)  | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+latch_l = box(52, 5, 5.5) | bevel("all", 2, segs=3) | move(-112, -25, 23) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+latch_r = box(52, 5, 5.5) | bevel("all", 2, segs=3) | move(112, -25, 23)  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+# 1x Vertical PCIe 5.0 Cartridge integrated cleanly into the sloped rear display spine
+pcie5_cart = box(116, 20, 62) | bevel("all", 5, segs=4) | move(0, 130, 148) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+pcie5_stripe = box(92, 22, 5) | bevel("all", 2, segs=3) | move(0, 130, 168) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+# 2x Direct M.2 Compact Cartridges integrated into the sloped rear-right display spine
+m2_1 = box(20, 48, 30) | bevel("all", 4, segs=4) | rot(-25, 0, 0) | move(112, 132, 130) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.35, roughness=0.35)
+m2_2 = box(20, 48, 30) | bevel("all", 4, segs=4) | rot(-25, 0, 0) | move(144, 128, 126) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.35, roughness=0.35)
+
+# --- Left: CONCAVE Shallow-CRT Small OLED ---
+oled_bezel = box(122, 10, 72) | bevel("all", 3.5, segs=4) | rot(5, 0, 0) | move(-136, 30, 118) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.35)
+# Carve a subtle concave spherical dish (R=190mm) into the front face of the OLED screen!
+oled_screen = box(110, 12, 62)
+  | bevel("all", 2, segs=3)
+  | cut(sphere(190, segs=48, rings=24), at=(0, -192, 0))
+  | rot(5, 0, 0)
+  | move(-136, 26, 118)
+  | smooth(angle=55)
+  | mat("oled", color=(0.05, 0.11, 0.16), roughness=0.10, emissive=(0.04, 0.19, 0.24))
+
+# --- Right: Shallow-CRT E-Paper Display ---
+epaper_bezel = box(122, 8, 72) | bevel("all", 3.5, segs=4) | rot(5, 0, 0) | move(136, 30, 118) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.35)
+epaper_screen = box(110, 4, 62) | bevel("all", 1.8, segs=3) | rot(5, 0, 0) | move(136, 26, 118) | mat("epaper", color=(0.90, 0.91, 0.89), roughness=0.82)
+
+# --- Center: CEILING-MOUNTED Pepper's Ghost 3D Hologram Chamber ---
+# Pitch-black flocked interior liner
+holo_back = box(100, 4, 72) | move(0, 62, 118) | mat("holo_black", color=(0.03, 0.04, 0.05), roughness=0.95)
+holo_floor = box(100, 64, 3) | move(0, 30, 82) | mat("holo_black", color=(0.03, 0.04, 0.05), roughness=0.95)
+# Hidden ceiling OLED emitter pointing DOWN (never directly visible from seated eye level!)
+ceiling_oled = box(92, 46, 3) | rot(-10, 0, 0) | move(0, 32, 152) | mat("ceiling_src", color=(0.06, 0.20, 0.24), emissive=(0.05, 0.35, 0.38), roughness=0.15)
+# 40-deg first-surface beam-splitter glass (top-forward, bottom-back; edges tucked inside dark bay)
+peppers_glass = box(98, 1.5, 76) | rot(-40, 0, 0) | move(0, 30, 118) | mat("beamsplitter", color=(0.55, 0.86, 0.90), alpha=0.22, roughness=0.04)
+# Subtle physical emitter ring behind the glass + floating virtual 3D holographic projection
+holo_pad = cyl(18, 3) | move(0, 44, 84) | mat("steel_blue", color=(0.20, 0.30, 0.40), roughness=0.4)
+holo_ring = torus(14, 1.6) | move(0, 44, 86) | mat("teal_glow", color=(0.14, 0.84, 0.82), emissive=(0.14, 0.78, 0.76), roughness=0.15)
+holo_core = icosphere(11, subdiv=1) | move(0, 36, 118) | mat("holo_proj", color=(0.20, 0.92, 0.90), emissive=(0.18, 0.85, 0.85), alpha=0.52, roughness=0.1)
+holo_orbit = torus(19, 1.2) | rot(62, 18, 0) | move(0, 36, 118) | mat("holo_orbit", color=(0.45, 0.78, 0.95), emissive=(0.25, 0.60, 0.85), alpha=0.62, roughness=0.1)
+
+# Head-tracking dual sensors integrated cleanly into the curved brow above hologram bay
+tracker_bar = box(54, 6, 7) | bevel("all", 2.5, segs=4) | move(0, 2, 162) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.32)
+tracker_l = cyl(2.4, 4, axis=y) | move(-13, -2, 162) | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+tracker_r = cyl(2.4, 4, axis=y) | move(13, -2, 162)  | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+
+# Subtle integrated console controls (steel blue & teal)
+knob_1 = cyl(7, 8, axis=y) | move(-28, -19, 52) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.32)
+knob_2 = cyl(7, 8, axis=y) | move(28, -19, 52)  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+led_bar = box(32, 3.5, 4) | bevel("all", 1.4, segs=3) | move(0, -18, 52) | mat("teal_glow", color=(0.14, 0.78, 0.76), emissive=(0.12, 0.72, 0.72), roughness=0.2)

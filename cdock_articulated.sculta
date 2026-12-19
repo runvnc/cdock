@@ -1,0 +1,154 @@
+# cdock — Option A: Articulated / Jointed Shallow-CRT Display Docks
+# Z=0 is top of desk; Y=0 is front edge of desk (Y>0 on desk, Y<0 cantilevered front)
+units("mm")
+
+# --- Reference Desk Slab (shows waterfall drop & hidden under-desk clamp) ---
+desk_ref = box(580, 230, 26)
+  | move(0, 115, -13)
+  | mat("desk", color=(0.24, 0.19, 0.15), roughness=0.75)
+
+# --- Upper Main Console Body (sits on desk, houses Mini-ITX + bays) ---
+upper_body = box(440, 200, 68)
+  | bevel("vertical", 4, segs=3)
+  | bevel("top_rim", 2, segs=2)
+  | move(0, 108, 34)
+  # Front recess for 2x USB4 hot-swap cartridge slots
+  | cut(box(106, 20, 24), at=(-120, 12, 22))
+  | cut(box(106, 20, 24), at=(120, 12, 22))
+  # Top-right recesses for 2x Direct M.2 cartridges
+  | cut(box(28, 86, 18), at=(150, 150, 64))
+  | cut(box(28, 86, 18), at=(188, 150, 64))
+  # Rear-center recess for vertical PCIe 5.0 cartridge
+  | cut(box(126, 28, 22), at=(0, 178, 64))
+  | mat("beige", color=(0.82, 0.78, 0.70), roughness=0.45)
+
+# --- Waterfall Side Cheeks (wrap over front desk edge to lower ergo deck) ---
+def make_cheek(xpos) = box(22, 212, 74) | bevel("all", 2.5, segs=2) | move(xpos, 108, 36)
+  | add(box(22, 34, 126) | bevel("all", 2.5, segs=2) | move(xpos, -10, 10))
+  | add(box(22, 172, 26) | bevel("all", 2.5, segs=2) | move(xpos, -88, -42))
+
+cheek_l = make_cheek(-231) | mat("charcoal", color=(0.18, 0.19, 0.21), roughness=0.4)
+cheek_r = make_cheek(231)  | mat("charcoal", color=(0.18, 0.19, 0.21), roughness=0.4)
+
+# --- Hidden Under-Desk Clamps (completely concealed below desktop) ---
+def make_clamp(xpos) = box(34, 96, 14) | bevel("all", 1.5, segs=2) | move(xpos, 42, -46)
+  | add(box(34, 20, 32) | bevel("all", 1.5, segs=2) | move(xpos, -6, -34))
+
+clamp_l = make_clamp(-165) | mat("steel", color=(0.28, 0.30, 0.33), metallic=0.6, roughness=0.35)
+clamp_r = make_clamp(165)  | mat("steel", color=(0.28, 0.30, 0.33), metallic=0.6, roughness=0.35)
+
+clamp_knob_l = cyl(11, 22) | move(-165, 65, -45) | mat("orange", color=(0.90, 0.32, 0.12), roughness=0.35)
+clamp_knob_r = cyl(11, 22) | move(165, 65, -45)  | mat("orange", color=(0.90, 0.32, 0.12), roughness=0.35)
+
+# --- Lower Dropped Ergonomic Keyboard & Touchpad Deck ---
+lower_tray = box(440, 162, 16)
+  | bevel("vertical", 3, segs=2)
+  | bevel("top_rim", 1.5, segs=2)
+  | move(0, -88, -44)
+  | mat("tray", color=(0.22, 0.23, 0.25), roughness=0.5)
+
+# Split Ergo Keyboard Halves (150x115mm, splayed +/-12 deg)
+kb_left = box(146, 112, 12)
+  | bevel("all", 2, segs=2)
+  | rot(0, 0, -12)
+  | move(-138, -90, -30)
+  | mat("kb_case", color=(0.76, 0.72, 0.64), roughness=0.45)
+
+kb_right = box(146, 112, 12)
+  | bevel("all", 2, segs=2)
+  | rot(0, 0, 12)
+  | move(138, -90, -30)
+  | mat("kb_case", color=(0.76, 0.72, 0.64), roughness=0.45)
+
+# Keycap block accents on each split half
+keys_l = box(122, 74, 6) | bevel("top_rim", 1, segs=2) | rot(0, 0, -12) | move(-140, -82, -21) | mat("keycap", color=(0.28, 0.29, 0.31), roughness=0.5)
+keys_r = box(122, 74, 6) | bevel("top_rim", 1, segs=2) | rot(0, 0, 12)  | move(140, -82, -21)  | mat("keycap", color=(0.28, 0.29, 0.31), roughness=0.5)
+thumb_l = box(46, 18, 6) | bevel("top_rim", 1, segs=2) | rot(0, 0, -24) | move(-98, -126, -21) | mat("orange", color=(0.90, 0.32, 0.12), roughness=0.35)
+thumb_r = box(46, 18, 6) | bevel("top_rim", 1, segs=2) | rot(0, 0, 24)  | move(98, -126, -21)  | mat("orange", color=(0.90, 0.32, 0.12), roughness=0.35)
+
+# Center Touchpad
+touchpad = box(104, 78, 4)
+  | bevel("top_rim", 0.8, segs=2)
+  | move(0, -92, -35)
+  | mat("glass_dark", color=(0.12, 0.13, 0.15), roughness=0.18)
+
+# --- 3-Tier Modular Cartridges ---
+# 2x Fast USB4 8-Track-Style Cartridges (front fascia, hot-swap with cam-lever latches)
+usb4_l = box(100, 108, 19) | bevel("all", 1.5, segs=2) | move(-120, 56, 22) | mat("cart_body", color=(0.72, 0.68, 0.60), roughness=0.45)
+usb4_r = box(100, 108, 19) | bevel("all", 1.5, segs=2) | move(120, 56, 22)  | mat("cart_body", color=(0.72, 0.68, 0.60), roughness=0.45)
+latch_l = box(54, 5, 6) | bevel("all", 0.8, segs=2) | move(-120, 0, 17) | mat("orange", color=(0.90, 0.32, 0.12), roughness=0.35)
+latch_r = box(54, 5, 6) | bevel("all", 0.8, segs=2) | move(120, 0, 17)  | mat("orange", color=(0.90, 0.32, 0.12), roughness=0.35)
+
+# 2x Direct M.2 Compact Cartridges (top-right finned cassettes)
+m2_1 = box(24, 82, 26) | bevel("all", 1.5, segs=2) | move(150, 150, 74) | mat("m2_metal", color=(0.35, 0.38, 0.42), metallic=0.5, roughness=0.35)
+m2_2 = box(24, 82, 26) | bevel("all", 1.5, segs=2) | move(188, 150, 74) | mat("m2_metal", color=(0.35, 0.38, 0.42), metallic=0.5, roughness=0.35)
+
+# 1x Vertical PCIe 5.0 Full-Size Cartridge (rear-center top-loading)
+pcie5_cart = box(120, 22, 76)
+  | bevel("all", 2, segs=2)
+  | move(0, 178, 98)
+  | mat("pcie_cart", color=(0.24, 0.25, 0.28), roughness=0.4)
+pcie5_stripe = box(104, 24, 5) | move(0, 178, 126) | mat("orange", color=(0.90, 0.32, 0.12), roughness=0.35)
+
+# --- Option A: Jointed / Articulated Top-Mounted Shallow-CRT Display Docks ---
+# Left Articulated Stalk + Shallow-CRT Small OLED (~7" class)
+stalk_l = cyl(9, 64) | move(-165, 90, 100)
+  | add(sphere(12) | move(-165, 90, 134))
+  | add(cyl(7, 36) | rot(25, 0, 0) | move(-165, 82, 150))
+  | mat("arm", color=(0.22, 0.23, 0.26), metallic=0.4, roughness=0.4)
+
+oled_cowl = box(168, 36, 112)
+  | bevel("all", 4, segs=3)
+  | cut(box(150, 12, 94), at=(0, -15, 0))
+  | add(box(124, 24, 78) | bevel("all", 4, segs=2) | move(0, 26, 0))
+  | rot(12, 0, -14)
+  | move(-162, 72, 184)
+  | mat("beige", color=(0.82, 0.78, 0.70), roughness=0.45)
+
+oled_screen = box(146, 3, 90)
+  | rot(12, 0, -14)
+  | move(-159, 60, 187)
+  | mat("oled", color=(0.06, 0.08, 0.12), roughness=0.12, emissive=(0.04, 0.16, 0.22))
+
+# Right Articulated Stalk + Shallow-CRT E-Paper Display (~7.5" class)
+stalk_r = cyl(9, 64) | move(165, 90, 100)
+  | add(sphere(12) | move(165, 90, 134))
+  | add(cyl(7, 36) | rot(25, 0, 0) | move(165, 82, 150))
+  | mat("arm", color=(0.22, 0.23, 0.26), metallic=0.4, roughness=0.4)
+
+epaper_cowl = box(168, 34, 126)
+  | bevel("all", 4, segs=3)
+  | cut(box(150, 12, 108), at=(0, -14, 0))
+  | add(box(124, 22, 90) | bevel("all", 4, segs=2) | move(0, 24, 0))
+  | rot(12, 0, 14)
+  | move(162, 72, 190)
+  | mat("beige", color=(0.82, 0.78, 0.70), roughness=0.45)
+
+epaper_screen = box(146, 3, 104)
+  | rot(12, 0, 14)
+  | move(159, 61, 193)
+  | mat("epaper", color=(0.88, 0.87, 0.82), roughness=0.85)
+
+# Center Pepper's Ghost 3D Parallax HUD + Head-Tracking Sensor Bar
+hud_base = box(122, 86, 16)
+  | bevel("all", 2, segs=2)
+  | move(0, 82, 76)
+  | mat("charcoal", color=(0.18, 0.19, 0.21), roughness=0.4)
+
+hud_emitter = box(104, 68, 2)
+  | move(0, 82, 85)
+  | mat("hud_glow", color=(0.08, 0.22, 0.28), emissive=(0.10, 0.55, 0.65), roughness=0.15)
+
+hud_frame_l = box(6, 72, 74) | bevel("all", 1, segs=2) | move(-58, 86, 120) | mat("charcoal", color=(0.18, 0.19, 0.21), roughness=0.4)
+hud_frame_r = box(6, 72, 74) | bevel("all", 1, segs=2) | move(58, 86, 120)  | mat("charcoal", color=(0.18, 0.19, 0.21), roughness=0.4)
+hud_brow = box(122, 22, 12) | bevel("all", 1.5, segs=2) | move(0, 62, 156) | mat("charcoal", color=(0.18, 0.19, 0.21), roughness=0.4)
+
+# Head-tracking dual sensors on HUD brow
+tracker_l = cyl(3.5, 4, axis=y) | move(-18, 50, 156) | mat("sensor", color=(0.05, 0.05, 0.06), roughness=0.1)
+tracker_r = cyl(3.5, 4, axis=y) | move(18, 50, 156)  | mat("sensor", color=(0.05, 0.05, 0.06), roughness=0.1)
+
+# 45-deg Pepper's Ghost beam-splitter glass
+peppers_glass = box(110, 2, 86)
+  | rot(45, 0, 0)
+  | move(0, 84, 120)
+  | mat("beamsplitter", color=(0.55, 0.85, 0.92), alpha=0.35, roughness=0.05)
