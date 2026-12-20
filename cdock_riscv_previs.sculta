@@ -95,9 +95,9 @@ monolith = _hull_loft
   | cut(box(48, 58, 6) | bevel("all", 2.2, segs=3), at=(-24, -28, -96))
   # Concave trackball cup on right ergonomic wing
   | cut(sphere(19.5, segs=32, rings=16), at=(186, -48, -88))
-  # Carve shallow FLUSH recesses for left rounded curved OLED & right compact vertical E-Paper
+  # Carve shallow FLUSH recess for left curved OLED & slightly deeper RECESSED pocket for right E-Paper
   | cut(box(188, 14, 118) | bevel("all", 11, segs=5), at=(-178, 140, 158))
-  | cut(box(110, 14, 154) | bevel("all",  7, segs=4), at=( 172, 140, 156))
+  | cut(box(110, 20, 154) | bevel("all",  7, segs=4), at=( 172, 146, 156))
   # Carve extended Center Pepper's Ghost hologram cavity (top Z=221, bottom Z=85)
   | cut(box(150, 92, 136) | bevel("all", 18, segs=5), at=(0, 180, 153))
   # Carve 2x USB-A cartridge slots into front compute-deck fascia (left = CAD inserted, right = open bay)
@@ -116,14 +116,14 @@ monolith = _hull_loft
   | cut(cyl(18, 32), at=( 155, 105, -112))
   | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.34)
 
-# --- Soft-Touch Contoured Forearm/Elbow Rest Pad (moved closer & flowing smoothly over front-right edge!) ---
+# --- Soft-Touch Contoured Forearm/Elbow Rest Pad (proudly raised +3.5mm so white hull NEVER bleeds through!) ---
 _pad_prof = [
-  (-17, 42), (-14, 50), (-6, 58), (6, 63), (30, 66), (62, 68),
-  (64, 64), (30, 61), (6, 58), (-5, 53), (-12, 46), (-14, 40)
+  (-18, 43), (-15, 52), (-7, 61), (6, 66.5), (30, 70.0), (62, 71.5),
+  (64, 65), (30, 62), (6, 59), (-5, 54), (-12, 47), (-14, 41)
 ]
 elbow_pad = extrude2d(_pad_prof, -74, 74)
-  | bevel("top_rim", 6, segs=4)
-  | bevel("bottom_rim", 6, segs=4)
+  | bevel("top_rim", 5, segs=4)
+  | bevel("bottom_rim", 5, segs=4)
   | rot(90, 0, 90)
   | move(164, 0, 0)
   | smooth(angle=55)
@@ -298,8 +298,9 @@ oled_screen = loft([
   | move(-178, 136.5, 158) | smooth(angle=65)
   | mat("oled", color=(0.06, 0.11, 0.16), roughness=0.07, emissive=(0.03, 0.15, 0.21))
 
-epaper_bezel = box(108, 8, 152) | bevel("all", 6, segs=4) | move(172, 140, 156) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.34)
-epaper_screen = box(96, 6, 140) | bevel("all", 4.5, segs=4) | move(172, 138, 156) | mat("epaper", color=(0.89, 0.90, 0.88), roughness=0.72)
+epaper_bezel = box(108, 12, 152) | bevel("all", 5, segs=4) | cut(box(95, 14, 139) | bevel("all", 3, segs=3), at=(0, -3, 0)) | move(172, 142, 156) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.34)
+epaper_screen = box(95, 4, 139) | bevel("all", 2.5, segs=3) | move(172, 145, 156) | mat("epaper", color=(0.89, 0.90, 0.87), roughness=0.78)
+epaper_light_bar = box(86, 2.5, 2.5) | bevel("all", 0.8, segs=2) | move(172, 139.5, 224.5) | mat("epaper_led", color=(1.0, 0.96, 0.88), emissive=(0.95, 0.90, 0.78), roughness=0.2)
 
 # Center: Extended Pepper's Ghost 3D Hologram Chamber
 holo_back = box(142, 4, 128) | move(0, 222, 153) | mat("holo_black", color=(0.03, 0.04, 0.05), roughness=0.95)

@@ -61,15 +61,15 @@ def add_box(name, size_mm, center_mm, mat):
     obj.data.materials.append(mat)
     return obj
 
-# Full wide desk top (front edge at Y=2 mm, top at Z=0 mm, thickness 26 mm — exact clamp fit!)
-add_box("FullDeskTop", (2200, 900, 26), (0, 452, -13), desk_mat)
+# Half-width architectural desk top (1100 mm wide x 720 mm deep x 26 mm thick — compact workstation desk!)
+add_box("FullDeskTop", (1100, 720, 26), (0, 362, -13), desk_mat)
 # Four sturdy desk legs descending to floor at Z = -720 mm (clearly showing open legroom under keyboard!)
-add_box("DeskLegFL", (48, 48, 700), (-820,  60, -376), leg_mat)
-add_box("DeskLegFR", (48, 48, 700), ( 820,  60, -376), leg_mat)
-add_box("DeskLegBL", (48, 48, 700), (-820, 820, -376), leg_mat)
-add_box("DeskLegBR", (48, 48, 700), ( 820, 820, -376), leg_mat)
+add_box("DeskLegFL", (44, 44, 700), (-460,  58, -376), leg_mat)
+add_box("DeskLegFR", (44, 44, 700), ( 460,  58, -376), leg_mat)
+add_box("DeskLegBL", (44, 44, 700), (-460, 660, -376), leg_mat)
+add_box("DeskLegBR", (44, 44, 700), ( 460, 660, -376), leg_mat)
 # Subtle cross-bar under rear of desk + studio floor far below
-add_box("DeskCrossbar", (1640, 32, 40), (0, 760, -180), leg_mat)
+add_box("DeskCrossbar", (920, 28, 36), (0, 600, -180), leg_mat)
 add_box("StudioFloor", (6000, 6000, 20), (0, 400, -736), floor_mat)
 
 # 4. Crisp 3D Vector Wireframe Hologram Spaceship (ZERO fog/blur!)
@@ -173,10 +173,14 @@ def add_light(name, loc_mm, target_mm, watts, size_mm, color=(1.0, 1.0, 1.0)):
     lobj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
     return lobj
 
-add_light("KeyLight",  (-680, -820, 780), (0, 60, 60),  19.0, 650, (1.00, 0.98, 0.95))
-add_light("FillLight", ( 820, -600, 380), (0, 60, 40),   7.0, 850, (0.86, 0.93, 1.00))
-add_light("RimLight",  ( 150,  860, 740), (0, 80, 120), 14.0, 600, (0.88, 0.95, 1.00))
-add_light("UnderFill", (   0, -520, -240),(0, 40, -100), 3.0, 600, (0.85, 0.92, 1.00))
+add_light("KeyLight",  (-680, -820, 780), (0, 60, 60),  15.0, 650, (1.00, 0.98, 0.95))
+add_light("FillLight", ( 820, -600, 380), (0, 60, 40),   5.5, 850, (0.86, 0.93, 1.00))
+add_light("RimLight",  ( 150,  860, 740), (0, 80, 120), 12.0, 600, (0.88, 0.95, 1.00))
+add_light("UnderFill", (   0, -520, -240),(0, 40, -100), 2.5, 600, (0.85, 0.92, 1.00))
+# Subtle realistic screen bounce lights: cyan OLED glow, cyan Pepper's Ghost glow, warm e-paper page front-light
+add_light("OledGlow",    (-178, 122, 158), (-178,  40, 70),  1.4, 150, (0.15, 0.88, 0.95))
+add_light("HoloGlow",    (   0, 138, 152), (   0,  50, 68),  1.6, 120, (0.14, 0.92, 0.96))
+add_light("EpaperLight", ( 172, 136, 224), ( 172, 145, 150), 0.9,  85, (1.00, 0.95, 0.86))
 
 # 7. Camera + Target Empty
 cam_data = bpy.data.cameras.new("PrevisCam")
@@ -200,19 +204,19 @@ scene.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in engines else 'CYCLES
 if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
     scene.eevee.taa_render_samples = 24
 
-scene.render.resolution_x = 1280
-scene.render.resolution_y = 720
+scene.render.resolution_x = 768
+scene.render.resolution_y = 768
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.view_settings.view_transform = 'AgX' if 'AgX' in [i.identifier for i in scene.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Standard'
 
-# 9. Simple, Clean ±40° Orbit (336 frames @ 24fps = 14.0s)
-# Includes full desk + visible legroom below keyboard + animated CAD cartridge insertion at 5.8s-8.2s!
-TARGET_MM = Vector((0.0, 65.0, 32.0))
-ORBIT_DIST_MM = 1280.0
-ELEV_DEG = 20.0
+# 9. Simple, Clean ±40° Square 1:1 Orbit (240 frames @ 24fps = 10.0s)
+# Fits entire cDock + half-width desk (1100 mm) cleanly inside 1:1 square frame at every angle!
+TARGET_MM = Vector((0.0, 75.0, 34.0))
+ORBIT_DIST_MM = 1520.0
+ELEV_DEG = 21.0
 MAX_AZ_DEG = 40.0
-CAM_LENS = 40.0
+CAM_LENS = 44.0
 
 def sample_orbit(t_norm):
     az_deg = -MAX_AZ_DEG * math.sin(2.0 * math.pi * t_norm)
@@ -225,20 +229,19 @@ def sample_orbit(t_norm):
     return Vector((cam_x, cam_y, cam_z)), TARGET_MM, CAM_LENS
 
 def cad_insert_offset_y(t_norm):
-    # Starts pulled out (-62 mm) so viewer clearly sees the cartridge ready to plug in;
-    # Smoothly slides in between t=0.40 (5.6s) and t=0.58 (8.1s), then stays flush (0 mm)!
-    t_start, t_end = 0.40, 0.58
+    # Starts clearly pulled far out (-105 mm) so viewer unmistakably sees it poised to plug in;
+    # Smoothly slides ALL THE WAY IN (-105 mm -> 0 mm) between t=0.20 (2.0s) and t=0.50 (5.0s)!
+    t_start, t_end = 0.20, 0.50
     if t_norm <= t_start:
-        return -62.0
+        return -105.0
     if t_norm >= t_end:
         return 0.0
     u = (t_norm - t_start) / (t_end - t_start)
-    # Ease-in-out cubic
     u = u * u * (3.0 - 2.0 * u)
-    return -62.0 * (1.0 - u)
+    return -105.0 * (1.0 - u)
 
-TOTAL_FRAMES = 336  # 14.0s @ 24fps
-frames_to_render = [0, 84, 155, 252] if TEST_ONLY else list(range(TOTAL_FRAMES))
+TOTAL_FRAMES = 240  # 10.0s @ 24fps
+frames_to_render = [0, 60, 96, 180] if TEST_ONLY else list(range(TOTAL_FRAMES))
 
 for f in frames_to_render:
     t = f / float(TOTAL_FRAMES)
