@@ -1,0 +1,352 @@
+# cdock — Retro-Future Dark-Grey/White Variant v3 (cdock_retro_v3)
+# - Darker warm-industrial retro grey primary hull + crisp matte white secondary inlay/trim
+# - More integrated, smoothly rounded display cowls merging into the base (leaving crisp front screen collars as-is)
+# - Pure sharp-edged transparent acrylic square box for Pepper's Ghost (NO bevel, NO corner rails — pure bonded acrylic!)
+# - Balanced spacing: left display shifted left, acrylic Pepper's Ghost shifted right (zero crowding!)
+# - 3D haptic pen & trough completely removed for a clean top compute deck
+# - Paired thin blue + teal LED accent strips running along BOTH outer side edges of the whole console
+# - Side-only body ventilation slits, curved slanted front brow with ~10" skinny bar OLED, and on/off LEDs on all displays, inputs & cartridges
+units("mm")
+
+# --- Reference Desk Slab ---
+desk_ref = box(760, 360, 26)
+  | move(0, 182, -13)
+  | mat("desk", color=(0.24, 0.27, 0.30), roughness=0.75)
+
+# --- Main Retro-Future Darker Grey Chassis ---
+base_prof = [
+  (-98,  -124),
+  (-96,  -114),
+  (-88,  -107),
+  (-16,  -104),
+  (-7,    -98),
+  (-14,   -68),
+  (-23,   -34),
+  (-26,     0),
+  (-24,    24),
+  (-18,    44),   # curved slanted front brow carrying the ~10" skinny bar OLED
+  ( -4,    58),
+  ( 16,    67),
+  ( 96,    72),
+  (204,    76),
+  (234,    70),
+  (248,    52),
+  (250,    12),
+  (238,    -4),
+  (144,   -62),
+  (105,  -118),
+  ( 42,  -128),
+  (  8,  -138),
+  (-68,  -138),
+  (-88,  -134)
+]
+
+def slice_pts(sy, sz, dy, dz) = [(74 + (y - 74) * sy + dy, -25 + (z + 25) * sz + dz) for (y, z) in base_prof]
+
+_base_loft = loft([
+  (-292, slice_pts(0.90, 0.88, -1, -5)),
+  (-286, slice_pts(0.95, 0.94,  0, -2)),
+  (-274, slice_pts(0.985,0.98,  0,  0)),
+  (-252, slice_pts(1.00, 1.00,  0,  1)),
+  (   0, slice_pts(1.00, 1.005, 0,  2)),
+  ( 252, slice_pts(1.00, 1.00,  0,  1)),
+  ( 274, slice_pts(0.985,0.98,  0,  0)),
+  ( 286, slice_pts(0.95, 0.94,  0, -2)),
+  ( 292, slice_pts(0.90, 0.88, -1, -5))
+])
+  | rot(90, 0, 90)
+  | smooth(angle=55)
+
+# More integrated, smoothly rounded display cowls merging generously into the base (front screen faces kept crisp!)
+_left_cowl = (box(214, 108, 146) | bevel("all", 22, segs=6)
+  | add(box(232, 128, 72) | bevel("all", 24, segs=6) | move(0, 8, -72))
+  # Keep the front display face flat & crisp for the screen collar
+  | cut(box(224, 40, 160), at=(0, -64, 2))
+  | cut(box(188, 22, 118) | bevel("all", 5, segs=3), at=(0, -40, 2)))
+  | rot(0, 0, 10) | move(-196, 174, 152)
+
+_right_cowl = (box(134, 86, 176) | bevel("all", 20, segs=6)
+  | add(box(152, 108, 72) | bevel("all", 24, segs=6) | move(0, 10, -86))
+  # Keep the front display face flat & crisp for the screen collar
+  | cut(box(144, 40, 190), at=(0, -48, 2))
+  | cut(box(104, 22, 148) | bevel("all", 3.5, segs=3), at=(0, -24, 2)))
+  | rot(0, 0, -10) | move(196, 168, 166)
+
+# Sculpted ergonomic keyboard mounds
+_kb_mound_l  = box(136, 126, 34) | bevel("all", 9, segs=4) | rot(0, -15, -10) | move(-116, -32, -110)
+_kb_mound_r  = box(136, 126, 34) | bevel("all", 9, segs=4) | rot(0,  15,  10) | move(  68, -32, -110)
+_pad_bridge  = box( 72, 112, 34) | bevel("all", 9, segs=4) | move(-24, -30, -112)
+_track_mound = box( 86, 112, 34) | bevel("all", 10, segs=4) | move(186, -28, -110)
+
+# Narrow ventilation slits ONLY on the left & right sides of the main body (NO slits on left screen!)
+_vent_slit_l = box(16, 4.0, 26) | move(-288, 110, 34) | array(10, (0, 10.5, 0))
+_vent_slit_r = box(16, 4.0, 26) | move( 288, 110, 34) | array(10, (0, 10.5, 0))
+
+chassis_grey = _base_loft
+  | add(_left_cowl)
+  | add(_right_cowl)
+  # Desk-edge clamp slot behind front waterfall wall
+  | cut(box(780, 360, 28), at=(0, 182, -14))
+  # Deep lower ergonomic keyboard alcove
+  | cut(box(486, 152, 78) | bevel("all", 12, segs=4), at=(0, -18, -79))
+  # Merge ergonomic mounds
+  | add(_kb_mound_l) | add(_kb_mound_r) | add(_pad_bridge) | add(_track_mound)
+  # Flush center glass trackpad pocket
+  | cut(box(48, 58, 6) | bevel("all", 2.0, segs=2), at=(-24, -28, -96))
+  # Concave trackball cup
+  | cut(sphere(19.5, segs=32, rings=16), at=(186, -48, -88))
+  # Front fascia: 2x USB-A cartridge bays + 2x stereo speaker cavities
+  | cut(box(96, 34, 20) | bevel("all", 3.5, segs=3), at=(-125, -12, 22))
+  | cut(box(96, 34, 20) | bevel("all", 3.5, segs=3), at=( 125, -12, 22))
+  | cut(box(44, 14, 28) | bevel("all", 3.5, segs=3), at=(-222, -18, 22))
+  | cut(box(44, 14, 28) | bevel("all", 3.5, segs=3), at=( 222, -18, 22))
+  # Slanted curved front-left brow recess for the ~10" skinny bar readout OLED
+  | cut(box(242, 28, 12) | rot(38, 0, 0), at=(-126, -6, 56))
+  # Top deck mid-left: 2x USB-C cartridge slots (DEBUG & FLASH)
+  | cut(box(64, 24, 24) | bevel("all", 3.0, segs=3), at=(-174, 82, 70))
+  | cut(box(64, 24, 24) | bevel("all", 3.0, segs=3), at=( -94, 82, 70))
+  # Top deck center-right: recessed pitch-black micro-louver privacy-screen emitter pit (shifted to X=+18, well clear of left display!)
+  | cut(box(142, 102, 10) | bevel("all", 2.5, segs=2), at=(18, 152, 74))
+  # Side body ventilation slits ONLY
+  | cut(_vent_slit_l) | cut(_vent_slit_r)
+  # Bottom-access hidden clamp ports (Y=105)
+  | cut(cyl(18, 32), at=(-155, 105, -112))
+  | cut(cyl(18, 32), at=( 155, 105, -112))
+  | mat("retro_grey", color=(0.55, 0.56, 0.55), roughness=0.38)
+
+# --- Crisp Matte White Secondary Inlay Panels (Clean — NO 3D pen trough!) ---
+deck_white_inlay = box(496, 100, 3.5)
+  | bevel("all", 1.5, segs=2)
+  | cut(box(66, 26, 10),  at=(-174,  10, 0))
+  | cut(box(66, 26, 10),  at=( -94,  10, 0))
+  | cut(box(156, 68, 10), at=( 164, -20, 0))
+  | move(0, 72, 73.2)
+  | mat("white_secondary", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+fascia_white_trim = box(122, 4, 24) | bevel("all", 1.5, segs=2) | move(0, -22.5, 22) | mat("white_secondary", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+# --- Paired Thin Blue & Teal LED Accent Strips Running Along BOTH Outer Side Edges of the Whole Console! ---
+_side_strip_pts = [
+  (-20, 36), (-12, 52), (4, 62), (26, 67), (105, 71), (205, 74), (232, 66), (242, 48), (244, 14)
+]
+# Left side outer edge: Blue strip directly next to Teal strip
+led_side_teal_l = tube([(-287.0, y, z) for (y, z) in _side_strip_pts], r=1.5) | mat("strip_teal", color=(0.14, 0.90, 0.88), emissive=(0.12, 0.86, 0.84), roughness=0.16)
+led_side_blue_l = tube([(-288.2, y, z - 4.2) for (y, z) in _side_strip_pts], r=1.5) | mat("strip_blue", color=(0.22, 0.56, 0.96), emissive=(0.18, 0.48, 0.92), roughness=0.16)
+
+# Right side outer edge: Blue strip directly next to Teal strip
+led_side_teal_r = tube([( 287.0, y, z) for (y, z) in _side_strip_pts], r=1.5) | mat("strip_teal", color=(0.14, 0.90, 0.88), emissive=(0.12, 0.86, 0.84), roughness=0.16)
+led_side_blue_r = tube([( 288.2, y, z - 4.2) for (y, z) in _side_strip_pts], r=1.5) | mat("strip_blue", color=(0.22, 0.56, 0.96), emissive=(0.18, 0.48, 0.92), roughness=0.16)
+
+# --- Skinny ~10-Inch Bar Readout OLED Mounted Right on the Slanted Curved Front-Left Edge ---
+bar_oled_bezel  = (box(240, 26, 6) | bevel("all", 1.5, segs=2) | cut(box(230, 18, 10))) | rot(38, 0, 0) | move(-126, -6.5, 56.5) | mat("white_secondary", color=(0.94, 0.94, 0.92), roughness=0.34)
+bar_oled_screen = (box(230, 18, 3.5) | bevel("all", 0.8, segs=2)) | rot(38, 0, 0) | move(-126, -6.0, 56.2) | mat("bar_oled", color=(0.04, 0.09, 0.12), emissive=(0.06, 0.34, 0.36), roughness=0.08)
+led_bar_oled    = cyl(1.8, 2.4, segs=16) | rot(38, 0, 0) | move(-9, -6.5, 57.5) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+# --- LEFT DISPLAY: Integrated Curved 7.8" OLED (Shifted to X=-196, Crisp Front Collar Left As-Is!) ---
+oled_pod_white_collar = (box(196, 10, 126) | bevel("all", 3.5, segs=3) | cut(box(182, 16, 112) | bevel("all", 3.5, segs=3)) | move(0, -44, 2))
+  | rot(0, 0, 10) | move(-196, 174, 152)
+  | mat("white_secondary", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+def oled_arc(bow) = [
+  (-87,   0), (-82, -bow*0.35), (-65, -bow*0.72), (-36, -bow*0.94),
+  (  0, -bow), ( 36, -bow*0.94), ( 65, -bow*0.72), ( 82, -bow*0.35),
+  ( 87,   0), ( 87, 4), (-87, 4)
+]
+oled_screen = (loft([
+  (-52, oled_arc(0.5)), (-46, oled_arc(2.4)), (-32, oled_arc(4.6)),
+  (  0, oled_arc(5.8)),
+  ( 32, oled_arc(4.6)), ( 46, oled_arc(2.4)), ( 52, oled_arc(0.5))
+]) | move(0, -44, 2))
+  | rot(0, 0, 10) | move(-196, 174, 152) | smooth(angle=65)
+  | mat("oled", color=(0.05, 0.10, 0.15), roughness=0.07, emissive=(0.03, 0.16, 0.22))
+
+led_oled_on = (cyl(2.0, 3.0, segs=16, axis=y) | move(86, -49.5, -56)) | rot(0, 0, 10) | move(-196, 174, 152) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+# --- RIGHT DISPLAY: Integrated Slim Portrait 7.0" E-Paper (Shifted to X=+196, Crisp Front Collar Left As-Is!) ---
+epaper_pod_white_bezel = (box(114, 10, 158) | bevel("all", 3.0, segs=3) | cut(box(96, 16, 140) | bevel("all", 2.5, segs=2)) | move(0, -28, 2))
+  | rot(0, 0, -10) | move(196, 168, 166)
+  | mat("white_secondary", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+epaper_screen = (box(95, 4, 139) | bevel("all", 2.0, segs=2) | move(0, -22, 2))
+  | rot(0, 0, -10) | move(196, 168, 166)
+  | mat("epaper", color=(0.89, 0.90, 0.87), roughness=0.78)
+
+epaper_light_bar = (box(86, 2.5, 2.5) | bevel("all", 0.8, segs=2) | move(0, -26, 70.5))
+  | rot(0, 0, -10) | move(196, 168, 166)
+  | mat("epaper_led", color=(1.0, 0.96, 0.88), emissive=(0.95, 0.90, 0.78), roughness=0.2)
+
+led_epaper_on = (cyl(2.0, 3.0, segs=16, axis=y) | move(48, -33.5, -72)) | rot(0, 0, -10) | move(196, 168, 166) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+# --- CENTER DISPLAY: PURE SHARP-EDGED SQUARE ACRYLIC BOX (NO Bevel, NO Frame Rails — Just Pure Clear Acrylic!) ---
+# Centered at X=+18 so there is generous balanced open space between left OLED, Pepper's Ghost, and right E-Paper!
+holo_privacy_base = box(138, 98, 4) | move(18, 152, 75.0) | mat("privacy_black", color=(0.02, 0.025, 0.03), roughness=0.22)
+holo_acrylic_box  = (box(144, 104, 132) | cut(box(138, 98, 128), at=(0, 0, -2))) | move(18, 152, 143) | mat("clear_acrylic", color=(0.84, 0.94, 0.98), alpha=0.18, roughness=0.03)
+peppers_glass     = box(136, 1.8, 134) | rot(45, 0, 0) | move(18, 152, 138) | mat("beamsplitter", color=(0.55, 0.86, 0.90), alpha=0.20, roughness=0.04)
+
+# Low-profile IR Head-Tracking Sensor Bar + On/Off LED right in front of the acrylic box
+tracker_bar = box(68, 10, 9) | bevel("all", 2.0, segs=3) | move(18, 94, 78) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.32)
+tracker_l   = cyl(3.0, 4, axis=y) | move( 0, 89, 78) | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+tracker_r   = cyl(3.0, 4, axis=y) | move(36, 89, 78) | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+led_holo_on = cyl(2.0, 2.5, segs=16, axis=y) | move(80, 98, 78) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+# Large 8"-scale Holographic Spacecraft floating cleanly inside the pure clear acrylic cube!
+_ship_fuselage = (box(22, 68, 16) | bevel("all", 5.5, segs=4)
+  | add(cone(2.5, 9.5, 24, segs=24) | rot(90, 0, 0) | move(0, -42, -1))
+  | add(box(14, 24, 10) | bevel("all", 3.5, segs=3) | move(0, 4, 10))
+  | add(box(106, 26, 4.5) | bevel("all", 1.8, segs=3) | move(0, 6, -2))
+  | add(box(64, 14, 4.0) | bevel("all", 1.5, segs=3) | move(0, -10, -2))
+  | add(cyl(6.5, 34, segs=24, axis=y) | move(-44, 14, -1))
+  | add(cyl(6.5, 34, segs=24, axis=y) | move( 44, 14, -1))
+  | add(box(3.5, 22, 20) | bevel("all", 1.2, segs=2) | rot(0, -22, 0) | move(-20, 20, 12))
+  | add(box(3.5, 22, 20) | bevel("all", 1.2, segs=2) | rot(0,  22, 0) | move( 20, 20, 12)))
+
+_ship_accents = (torus(5.5, 1.4, segs=24, rings=10) | rot(90, 0, 0) | move(-44, 31, -1)
+  | add(torus(5.5, 1.4, segs=24, rings=10) | rot(90, 0, 0) | move( 44, 31, -1))
+  | add(torus(7.0, 1.6, segs=24, rings=10) | rot(90, 0, 0) | move(  0, 35, -1))
+  | add(torus(52, 1.4, segs=48, rings=10) | rot(68, 12, 0) | move(0, 4, 0)))
+
+holo_core  = _ship_fuselage | rot(16, -18, 28) | move(18, 152, 144) | mat("holo_proj", color=(0.18, 0.90, 0.90), emissive=(0.16, 0.82, 0.85), alpha=0.58, roughness=0.1)
+holo_orbit = _ship_accents  | rot(16, -18, 28) | move(18, 152, 144) | mat("holo_orbit", color=(0.48, 0.84, 0.98), emissive=(0.28, 0.68, 0.92), alpha=0.72, roughness=0.1)
+
+# --- Soft-Touch Contoured Forearm/Elbow Rest Pad ---
+_pad_prof = [
+  (-18, 43), (-15, 52), (-7, 61), (6, 69.5), (30, 73.5), (62, 75.5),
+  (64, 68), (30, 65), (6, 62), (-5, 55), (-12, 47), (-14, 41)
+]
+elbow_pad = extrude2d(_pad_prof, -74, 74)
+  | bevel("top_rim", 4, segs=3)
+  | bevel("bottom_rim", 4, segs=3)
+  | rot(90, 0, 90)
+  | move(164, 0, 0)
+  | smooth(angle=50)
+  | mat("soft_pad", color=(0.44, 0.48, 0.52), roughness=0.78)
+
+# --- Hidden Interior-Bottom Clamping Mechanism (Y=105) ---
+clamp_jaw_l   = box(46, 68, 10) | bevel("all", 2.5, segs=3) | move(-155, 105, -33) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_jaw_r   = box(46, 68, 10) | bevel("all", 2.5, segs=3) | move( 155, 105, -33) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_screw_l = cyl(4.5, 76) | move(-155, 105, -72) | mat("steel_metal", color=(0.65, 0.68, 0.72), metallic=0.8, roughness=0.25)
+clamp_screw_r = cyl(4.5, 76) | move( 155, 105, -72) | mat("steel_metal", color=(0.65, 0.68, 0.72), metallic=0.8, roughness=0.25)
+clamp_dial_l  = cyl(14, 10)  | move(-155, 105, -110) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+clamp_dial_r  = cyl(14, 10)  | move( 155, 105, -110) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+
+# --- Flush Center Glass Touchpad + Right Trackball & Rotary Dial + On/Off Indicator LEDs ---
+touchpad       = box(44, 54, 3.5) | bevel("all", 1.5, segs=3) | move(-24, -28, -97) | mat("pad_blue", color=(0.24, 0.36, 0.48), roughness=0.14)
+led_pad_on     = cyl(1.8, 2.2, segs=16) | move(-24, 8, -94.2) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+trackball      = sphere(17.0, segs=36, rings=20) | move(186, -48, -87) | mat("trackball", color=(0.24, 0.40, 0.56), metallic=0.25, roughness=0.08)
+trackball_ring = torus(19.0, 1.5, segs=40, rings=14) | move(186, -48, -92) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+right_dial     = cyl(13.0, 10.0, segs=48) | bevel("top_rim", 2.0, segs=3) | move(186, 2, -88) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.25, roughness=0.30)
+right_dial_pip = cyl(2.0, 1.5, segs=20) | move(186, 10, -82.8) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.25)
+led_tb_on      = cyl(1.8, 2.2, segs=16) | move(164, -24, -92.2) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+led_dial_on    = cyl(1.8, 2.2, segs=16) | move(164,   2, -92.2) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+# --- Real 54-Key Column-Staggered Sofle/Lily58 Split Ergo-Mech Keyboard + Left/Right Power LEDs ---
+def keycap(kx, ky) = box(14.8, 14.8, 6.2) | bevel("top_rim", 1.8, segs=3) | move(kx, ky, 3.1)
+def keycap_r(kx, ky, rz) = box(14.8, 14.8, 6.2) | bevel("top_rim", 1.8, segs=3) | rot(0, 0, rz) | move(kx, ky, 3.1)
+def keycap_15u(kx, ky, rz) = box(14.8, 22.0, 6.2) | bevel("top_rim", 1.8, segs=3) | rot(0, 0, rz) | move(kx, ky, 3.1)
+def keylbl(txt, kx, ky) = text3d(txt, height=4.4, depth=0.6) | move(kx, ky, 6.25)
+def keylbl_r(txt, kx, ky, rz) = text3d(txt, height=4.4, depth=0.6) | rot(0, 0, rz) | move(kx, ky, 6.25)
+def col4(cx, sy) = keycap(cx, -22 + sy) | array(4, (0, 18.0, 0))
+
+keys_l_grey = col4(-27, 2) | add(col4(-9, 8)) | add(col4(9, 12)) | add(col4(27, 7)) | add(col4(45, 5))
+  | rot(0, -15, -10) | move(-116, -28, -93) | mat("key_grey", color=(0.76, 0.78, 0.80), roughness=0.42)
+keys_l_blue = col4(-45, 0) | add(keycap_r(14, -40, -6)) | add(keycap_r(33, -43, -16))
+  | rot(0, -15, -10) | move(-116, -28, -93) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+keys_l_teal = keycap_15u(53, -48, -28)
+  | rot(0, -15, -10) | move(-116, -28, -93) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.32)
+led_kb_l_on = (cyl(1.8, 2.5, segs=16) | move(58, 36, 1.5)) | rot(0, -15, -10) | move(-116, -28, -93) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+_l_alpha_lbls = [
+  keylbl("1", -27, 34), keylbl("2",  -9, 40), keylbl("3",   9, 44), keylbl("4",  27, 39), keylbl("5",  45, 37),
+  keylbl("Q", -27, 16), keylbl("W",  -9, 22), keylbl("E",   9, 26), keylbl("R",  27, 21), keylbl("T",  45, 19),
+  keylbl("A", -27, -2), keylbl("S",  -9,  4), keylbl("D",   9,  8), keylbl("F",  27,  3), keylbl("G",  45,  1),
+  keylbl("Z", -27,-20), keylbl("X",  -9,-14), keylbl("C",   9,-10), keylbl("V",  27,-15), keylbl("B",  45,-17)
+]
+legends_l_dark = _l_alpha_lbls | rot(0, -15, -10) | move(-116, -28, -93) | mat("legend_dark", color=(0.14, 0.20, 0.26), roughness=0.4)
+
+_l_mod_lbls = [
+  keylbl("ESC", -45, 32), keylbl("TAB", -45, 14), keylbl("CTL", -45, -4), keylbl("SHF", -45, -22),
+  keylbl_r("ALT", 14, -40, -6), keylbl_r("CMD", 33, -43, -16), keylbl_r("SPC", 53, -48, -28)
+]
+legends_l_light = _l_mod_lbls | rot(0, -15, -10) | move(-116, -28, -93) | mat("legend_white", color=(0.95, 0.96, 0.95), roughness=0.4)
+
+keys_r_grey = col4(-45, 5) | add(col4(-27, 7)) | add(col4(-9, 12)) | add(col4(9, 8)) | add(col4(27, 2))
+  | rot(0, 15, 10) | move(68, -28, -93) | mat("key_grey", color=(0.76, 0.78, 0.80), roughness=0.42)
+keys_r_blue = col4(45, 0) | add(keycap_r(-14, -40, 6)) | add(keycap_r(-33, -43, 16))
+  | rot(0, 15, 10) | move(68, -28, -93) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+keys_r_teal = keycap_15u(-53, -48, 28)
+  | rot(0, 15, 10) | move(68, -28, -93) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.32)
+led_kb_r_on = (cyl(1.8, 2.5, segs=16) | move(-58, 36, 1.5)) | rot(0, 15, 10) | move(68, -28, -93) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+_r_alpha_lbls = [
+  keylbl("6", -45, 37), keylbl("7", -27, 39), keylbl("8",  -9, 44), keylbl("9",   9, 40), keylbl("0",  27, 34),
+  keylbl("Y", -45, 19), keylbl("U", -27, 21), keylbl("I",  -9, 26), keylbl("O",   9, 22), keylbl("P",  27, 16),
+  keylbl("H", -45,  1), keylbl("J", -27,  3), keylbl("K",  -9,  8), keylbl("L",   9,  4), keylbl(":",  27, -2),
+  keylbl("N", -45,-17), keylbl("M", -27,-15), keylbl(".",  -9,-10), keylbl("-",   9,-14), keylbl("_",  27,-20)
+]
+legends_r_dark = _r_alpha_lbls | rot(0, 15, 10) | move(68, -28, -93) | mat("legend_dark", color=(0.14, 0.20, 0.26), roughness=0.4)
+
+_r_mod_lbls = [
+  keylbl("BS", 45, 32), keylbl("DEL", 45, 14), keylbl("ENT", 45, -4), keylbl("SHF", 45, -22),
+  keylbl_r("FN", -14, -40, 6), keylbl_r("ALT", -33, -43, 16), keylbl_r("ENT", -53, -48, 28)
+]
+legends_r_light = _r_mod_lbls | rot(0, 15, 10) | move(68, -28, -93) | mat("legend_white", color=(0.95, 0.96, 0.95), roughness=0.4)
+
+# --- Integrated Braun-Style Stereo Speakers ---
+_spk_back = box(40, 4, 24) | bevel("all", 2, segs=2)
+speaker_back_l = _spk_back | move(-222, -14, 22) | mat("spk_mesh", color=(0.12, 0.16, 0.20), roughness=0.85)
+speaker_back_r = _spk_back | move( 222, -14, 22) | mat("spk_mesh", color=(0.12, 0.16, 0.20), roughness=0.85)
+_spk_louvers = box(36, 3, 2.0) | bevel("all", 0.5, segs=2) | move(0, 0, -10) | array(6, (0, 0, 4.0))
+speaker_grille_l = _spk_louvers | move(-222, -18, 22) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+speaker_grille_r = _spk_louvers | move( 222, -18, 22) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+
+# --- RISC-V Cartridge Bays + Dedicated Connected Indicator LEDs Next to Every Slot ---
+debug_cart       = box(60, 22, 34) | bevel("all", 2.5, segs=3) | cut(box(12, 8, 5) | bevel("all", 1.5, segs=2), at=(0, -10, 4)) | move(-174, 82, 80) | mat("white_secondary", color=(0.94, 0.94, 0.92), roughness=0.34)
+debug_port_ring  = box(14, 2, 6.5) | bevel("all", 1.2, segs=2) | move(-174, 71, 84) | mat("steel_blue", color=(0.30, 0.43, 0.56), metallic=0.5, roughness=0.3)
+debug_stripe     = box(50, 23, 3.2) | bevel("all", 1.0, segs=2) | move(-174, 82, 90) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+debug_spine_text = text3d("DEBUG", height=6.5, depth=1.0) | move(-180, 82, 97.1) | mat("steel_blue", color=(0.20, 0.36, 0.52), roughness=0.35)
+debug_spine_logo = box(6.5, 6.5, 1.0) | rot(0, 0, 45) | cut(cyl(1.8, 3)) | move(-154, 82, 97.2) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+led_debug_bezel  = cyl(3.4, 2.2, segs=20) | move(-212, 82, 74.8) | mat("steel_blue", color=(0.24, 0.34, 0.44), roughness=0.35)
+led_debug_on     = cyl(2.2, 2.8, segs=20) | move(-212, 82, 75.2) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+flash_trim      = box(66, 26, 4) | bevel("all", 1.6, segs=2) | cut(box(60, 20, 10)) | move(-94, 82, 74) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+flash_bay_lbl   = text3d("FLASH", height=5.5, depth=0.8) | move(-94, 62, 74.8) | mat("steel_blue", color=(0.24, 0.38, 0.52), roughness=0.35)
+led_flash_bezel = cyl(3.4, 2.2, segs=20) | move(-132, 82, 74.8) | mat("steel_blue", color=(0.24, 0.34, 0.44), roughness=0.35)
+led_flash_stby  = cyl(2.2, 2.8, segs=20) | move(-132, 82, 75.2) | mat("led_stby", color=(0.88, 0.54, 0.14), emissive=(0.62, 0.34, 0.06), roughness=0.25)
+
+cad_cart         = box(90, 92, 17) | bevel("all", 2.5, segs=3) | move(-125, 26, 22) | mat("white_secondary", color=(0.94, 0.94, 0.92), roughness=0.34)
+cad_latch        = box(36, 4.5, 4.5) | bevel("all", 1.2, segs=2) | move(-125, -21, 16) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.34)
+cad_spine_text   = text3d("CAD", height=7.2, depth=1.2) | rot(90, 0, 0) | move(-116, -20.2, 24) | mat("steel_blue", color=(0.20, 0.36, 0.52), roughness=0.35)
+cad_spine_logo   = cyl(4.8, 1.4, segs=6) | rot(90, 0, 0) | cut(cyl(2.2, 4, segs=6) | rot(90, 0, 0)) | move(-146, -20.2, 24) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+led_usba_l_bezel = cyl(3.4, 2.4, segs=20, axis=y) | move(-72, -21.5, 22) | mat("steel_blue", color=(0.24, 0.34, 0.44), roughness=0.35)
+led_usba_l_on    = cyl(2.2, 3.0, segs=20, axis=y) | move(-72, -21.8, 22) | mat("led_on", color=(0.16, 0.92, 0.72), emissive=(0.14, 0.88, 0.68), roughness=0.15)
+
+usba_trim_r      = box(98, 4, 22) | bevel("all", 1.5, segs=2) | cut(box(90, 10, 16)) | move(125, -20, 22) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+usba_flap_r      = box(89, 3.5, 15.2) | bevel("all", 1.0, segs=2) | move(125, -19.8, 22) | mat("white_secondary", color=(0.92, 0.92, 0.90), roughness=0.36)
+usba_flap_lip    = box(34, 2.0, 2.2) | bevel("all", 0.6, segs=2) | move(125, -21.2, 22) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+led_usba_r_bezel = cyl(3.4, 2.4, segs=20, axis=y) | move(72, -21.5, 22) | mat("steel_blue", color=(0.24, 0.34, 0.44), roughness=0.35)
+led_usba_r_stby  = cyl(2.2, 3.0, segs=20, axis=y) | move(72, -21.8, 22) | mat("led_stby", color=(0.88, 0.54, 0.14), emissive=(0.62, 0.34, 0.06), roughness=0.25)
+
+led_bar = box(34, 3.5, 3.5) | bevel("all", 1.0, segs=2) | move(0, -23, 28) | mat("teal_glow", color=(0.14, 0.78, 0.76), emissive=(0.12, 0.72, 0.72), roughness=0.2)
+
+# --- 1:1 Medium Human Mannequin (Posed Close in Natural Two-Hand Typing Position) ---
+_h_torso = box(330, 175, 420) | bevel("all", 62, segs=5) | move(0, -335, 35)
+_h_neck  = cyl(52, 95, segs=24) | move(0, -325, 270)
+_h_head  = sphere(92, segs=28, rings=16) | scale(0.84, 1.06, 1.22) | move(0, -305, 395)
+_h_uarm_l = tube([(-195, -330, 195), (-220, -245, -72)], r=38)
+_h_farm_l = tube([(-220, -245, -72), (-145, -102, -78)], r=30)
+_h_uarm_r = tube([( 195, -330, 195), ( 220, -245, -72)], r=38)
+_h_farm_r = tube([( 220, -245, -72), ( 105, -102, -78)], r=30)
+
+def make_hand(side) = (box(76, 84, 19) | bevel("all", 8, segs=3)
+  | add(cyl(7.2, 66, axis=y) | move(-27 * side, 70, 0))
+  | add(cyl(7.8, 74, axis=y) | move( -9 * side, 74, 0))
+  | add(cyl(7.2, 70, axis=y) | move( 10 * side, 72, 0))
+  | add(cyl(6.5, 54, axis=y) | move( 27 * side, 62, 0))
+  | add(cyl(8.2, 50, axis=y) | rot(0, 0, -34 * side) | move(-42 * side, 18, -4)))
+
+_h_hand_l = make_hand(-1) | rot(0, -15, -12) | move(-124, -68, -66)
+_h_hand_r = make_hand( 1) | rot(0,  15,  12) | move(  76, -68, -66)
+
+human_scale = _h_torso | add(_h_neck) | add(_h_head) | add(_h_uarm_l) | add(_h_uarm_r) | add(_h_farm_l) | add(_h_farm_r) | add(_h_hand_l) | add(_h_hand_r)
+  | move(0, 42, 0) | smooth(angle=55)
+  | mat("human_ghost", color=(0.55, 0.60, 0.66), alpha=0.34, roughness=0.65)
