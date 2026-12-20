@@ -321,7 +321,7 @@ def build_index() -> bytes:
             <span class="meta">{ts} · {size_mb:.1f} MB</span>
           </div>
           <div class="vid-wrap">
-            <video src="{url}" controls loop playsinline muted preload="metadata"></video>
+            <video src="{url}" controls loop playsinline preload="metadata"></video>
           </div>
           <div class="chips">
             <a class="chip chip-3d" href="{url}" target="_blank">OPEN MP4</a>
