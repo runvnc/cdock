@@ -146,73 +146,38 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.view_settings.view_transform = 'AgX' if 'AgX' in [i.identifier for i in scene.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Standard'
 
-# 7. Cinematic One-Take Camera Choreography (240 frames @ 24fps = 10.0s)
-# Keyframes: (t in 0..1, cam_loc_mm, target_loc_mm, lens_mm)
-KEYFRAMES = [
-    # 0.0s: Establishing 3/4 front-left hero shot with breathing room
-    (0.00, (-640, -860, 420), (  0,  55,  55), 40.0),
-    # 2.0s: Smooth glide inward toward front-left cartridges & speaker
-    (0.20, (-340, -490, 210), (-95,  40,  55), 45.0),
-    # 3.8s: Close-up hero on DEBUG USB-C passthrough, FLASH bay, CAD USB-A & left speaker
-    (0.38, (-225, -305, 168), (-132, 35,  55), 50.0),
-    # 5.5s: Sweep right & up to showcase 8" Pepper's Ghost rotating spacecraft + OLED + 3D pen
-    (0.55, ( -35, -360, 200), (  0, 160, 152), 46.0),
-    # 7.0s: Continue right across vertical e-paper, elbow pad & into low ergonomic keyboard/trackball
-    (0.70, ( 395, -430, 165), ( 55,  15, -25), 44.0),
-    # 8.4s: Low front-right sweep highlighting grey/blue/teal Sofle keys, trackball, dial & under-desk clamp
-    (0.84, ( 485, -575, 125), (  0,  20, -20), 42.0),
-    # 10.0s: Pull back to commanding front-right 3/4 hero reveal
-    (1.00, ( 630, -880, 430), (  0,  55,  60), 40.0),
-]
+# 7. Simple, Clean Hero Orbit (240 frames @ 24fps = 10.0s)
+# Keeps the entire cDock + desk edge comfortably inside the 16:9 frame at every angle.
+# Smoothly rotates from 0° -> -40° (left) -> +40° (right) -> 0° (seamless loop).
+TARGET_MM = Vector((0.0, 65.0, 42.0))
+ORBIT_DIST_MM = 1240.0
+ELEV_DEG = 21.0
+MAX_AZ_DEG = 40.0
+CAM_LENS = 42.0
 
-def catmull_rom(p0, p1, p2, p3, t):
-    t2 = t * t
-    t3 = t2 * t
-    return 0.5 * (
-        (2.0 * p1)
-        + (-p0 + p2) * t
-        + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
-        + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
-    )
-
-def sample_spline(t_norm):
-    # Find segment
-    n = len(KEYFRAMES)
-    if t_norm <= 0.0:
-        _, c, tg, ln = KEYFRAMES[0]
-        return Vector(c), Vector(tg), ln
-    if t_norm >= 1.0:
-        _, c, tg, ln = KEYFRAMES[-1]
-        return Vector(c), Vector(tg), ln
-
-    for i in range(n - 1):
-        t0 = KEYFRAMES[i][0]
-        t1 = KEYFRAMES[i + 1][0]
-        if t0 <= t_norm <= t1:
-            local_t = (t_norm - t0) / max(1e-6, (t1 - t0))
-            # Smoothstep ease for buttery motion
-            local_t = local_t * local_t * (3.0 - 2.0 * local_t)
-            i0 = max(0, i - 1)
-            i1 = i
-            i2 = i + 1
-            i3 = min(n - 1, i + 2)
-            c = catmull_rom(Vector(KEYFRAMES[i0][1]), Vector(KEYFRAMES[i1][1]), Vector(KEYFRAMES[i2][1]), Vector(KEYFRAMES[i3][1]), local_t)
-            tg = catmull_rom(Vector(KEYFRAMES[i0][2]), Vector(KEYFRAMES[i1][2]), Vector(KEYFRAMES[i2][2]), Vector(KEYFRAMES[i3][2]), local_t)
-            ln = KEYFRAMES[i1][3] + (KEYFRAMES[i2][3] - KEYFRAMES[i1][3]) * local_t
-            return c, tg, ln
-    return Vector(KEYFRAMES[-1][1]), Vector(KEYFRAMES[-1][2]), KEYFRAMES[-1][3]
+def sample_orbit(t_norm):
+    # Smooth sine wave: 0 -> -40 deg (t=0.25) -> 0 (t=0.5) -> +40 deg (t=0.75) -> 0 (t=1.0)
+    az_deg = -MAX_AZ_DEG * math.sin(2.0 * math.pi * t_norm)
+    az = math.radians(az_deg)
+    el = math.radians(ELEV_DEG)
+    horiz = ORBIT_DIST_MM * math.cos(el)
+    cam_x = TARGET_MM.x + horiz * math.sin(az)
+    cam_y = TARGET_MM.y - horiz * math.cos(az)
+    cam_z = TARGET_MM.z + ORBIT_DIST_MM * math.sin(el)
+    return Vector((cam_x, cam_y, cam_z)), TARGET_MM, CAM_LENS
 
 TOTAL_FRAMES = 240
-frames_to_render = [0, 90, 132, 185, 239] if TEST_ONLY else list(range(TOTAL_FRAMES))
+# Test frames: 0=center(0°), 60=left(-40°), 180=right(+40°)
+frames_to_render = [0, 60, 180] if TEST_ONLY else list(range(TOTAL_FRAMES))
 
 for f in frames_to_render:
-    t = f / float(TOTAL_FRAMES - 1)
-    c_mm, tg_mm, lens = sample_spline(t)
+    t = f / float(TOTAL_FRAMES)
+    c_mm, tg_mm, lens = sample_orbit(t)
     cam_obj.location = mm(*c_mm)
     target_empty.location = mm(*tg_mm)
     cam_data.lens = lens
-    # Gently spin holographic spacecraft 1.25 revolutions over 10 seconds
-    holo_pivot.rotation_euler = Euler((0.0, 0.0, t * math.pi * 2.5), 'XYZ')
+    # Gently spin holographic spacecraft 1 full revolution over 10 seconds (seamless loop!)
+    holo_pivot.rotation_euler = Euler((0.0, 0.0, t * math.pi * 2.0), 'XYZ')
     scene.frame_set(f)
     scene.render.filepath = os.path.join(OUT_DIR, f"frame_{f:04d}.png")
     bpy.ops.render.render(write_still=True)

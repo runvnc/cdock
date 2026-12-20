@@ -75,10 +75,10 @@ _hull_loft = loft([
   | rot(90, 0, 90)
   | smooth(angle=65)
 
-# Integrated sculpted white ergonomic keyboard mounds (Z=-110)
-_kb_mound_l   = box(122, 102, 32) | bevel("all", 13, segs=5) | rot(0, -15, -10) | move(-116, -28, -110)
-_kb_mound_r   = box(122, 102, 32) | bevel("all", 13, segs=5) | rot(0,  15,  10) | move(  68, -28, -110)
-_pad_bridge   = box(72,  102, 32) | bevel("all", 13, segs=5) | move(-24, -28, -112)
+# Integrated sculpted white ergonomic keyboard mounds (enlarged so all outer mods & thumb arc sit solidly!)
+_kb_mound_l   = box(136, 126, 34) | bevel("all", 11, segs=5) | rot(0, -15, -10) | move(-116, -32, -110)
+_kb_mound_r   = box(136, 126, 34) | bevel("all", 11, segs=5) | rot(0,  15,  10) | move(  68, -32, -110)
+_pad_bridge   = box(72,  112, 34) | bevel("all", 11, segs=5) | move(-24, -30, -112)
 _track_mound  = box(86,  112, 34) | bevel("all", 14, segs=5) | move(186, -28, -110)
 
 monolith = _hull_loft
@@ -259,8 +259,10 @@ cad_latch = box(36, 4.5, 4.5) | bevel("all", 1.6, segs=3) | move(-125, -19, 20) 
 cad_spine_text = text3d("CAD", height=7.2, depth=1.2) | rot(90, 0, 0) | move(-116, -18.2, 28) | mat("steel_blue", color=(0.20, 0.36, 0.52), roughness=0.35)
 cad_spine_logo = cyl(4.8, 1.4, segs=6) | rot(90, 0, 0) | cut(cyl(2.2, 4, segs=6) | rot(90, 0, 0)) | move(-146, -18.2, 28) | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
 
-# 4. USB-A Slot 2 (Front Right Fascia): Open USB-A Cartridge Bay (steel-blue trim bezel)
+# 4. USB-A Slot 2 (Front Right Fascia): Closed Spring-Loaded Cassette Flap (flush inside bezel)
 usba_trim_r = box(98, 4, 22) | bevel("all", 2, segs=3) | cut(box(90, 10, 16)) | move(125, -18, 26) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+usba_flap_r = box(89, 3.5, 15.2) | bevel("all", 1.2, segs=3) | move(125, -17.8, 26) | mat("white_cart", color=(0.88, 0.89, 0.88), roughness=0.38)
+usba_flap_lip = box(34, 2.0, 2.2) | bevel("all", 0.7, segs=2) | move(125, -19.2, 26) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
 
 # --- Slimmed-Down 3D Haptic Pen Docked on Center-Right Compute Deck ---
 _slim_prof = [
