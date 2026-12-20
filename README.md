@@ -6,14 +6,15 @@ A modular, cassette-futurist desktop I/O console / control deck combining:
 - **3-tier modular cartridge system:** 2× hot-swap USB4 (guided floating USB-C + cam-lever latch), 2× compact Direct M.2, and 1× vertical direct-mount PCIe 5.0
 - **Triple display array:** Flush gently-curved shallow-CRT OLED (left), ceiling-mounted Pepper's Ghost 3D parallax hologram chamber with brow head-tracking (center), and flush gently-curved shallow-CRT e-paper display (right)
 
-![cdock v12 isometric render with 1:1 human scale and 3D labels](cdock_helm_v12_iso.png)
+![cdock v13 isometric render with 1:1 human scale, QWERTY keycap legends, and 3D callouts](cdock_helm_v13_iso.png)
 
 ## Design Document
 See [DESIGN.md](DESIGN.md) for the full architecture, dimensions, optical layout, clamping mechanism, haptic controllers, and open design questions.
 
 ## CAD Models (`Sculta`)
 Models are written in [Sculta-Pipe](https://github.com/wrong-nebula/sculta) (`.sculta`) and exported to `.glb` + 4-view / isometric `.png` renders:
-- **`cdock_helm_v12.sculta`** — Latest annotated 1:1 ergonomic build: smooth pillowed curved CRT OLED, 1 cm deeper keyboard deck, flush vertical e-paper, extended Pepper's Ghost bay, front-deck cartridges + forearm rest, and hovering 3D `text3d` component callout labels
+- **`cdock_helm_v13.sculta`** — Latest full-scale annotated build: 54-key Sofle/Lily58 QWERTY legends on every keycap, curved edge-wrapping elbow pad, typing-pose human mannequin, dual-pin `USB4 CARTRIDGES` & `M.2 CARTRIDGES` labels, 2-line `HEAD TRACKING / PEPPERS GHOST HUD` label, `TRACKPAD` label, and rear-shifted interior clamps clear of the keyboard niche
+- **`cdock_helm_v12.sculta`** — Earlier annotated build with curved CRT OLED and hovering 3D labels
 - **`cdock_helm_v11.sculta`** — Clean unlabeled ergonomic refinement (deeper tucked-under keyboard, front-deck cartridges, right-side 3D pen forearm rest)
 - **`cdock_helm_v10.sculta` + `haptic_pen_slim.sculta`** — First 1:1 full-scale ergonomic study with seated human mannequin, rear-set 1.5× displays, front Mini-ITX compute deck, real-scale QWERTY + trackball/dial, and slimmed-down 3D haptic stylus
 - **`cdock_helm_v9.sculta` + `haptic_pen.sculta`** — Earlier front-panel horizontal dock + fat 3D haptic stylus with 3-axis IR fins
