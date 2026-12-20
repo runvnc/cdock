@@ -1,8 +1,10 @@
 import bpy
+import json
 import math
 import os
 import sys
 from mathutils import Vector, Euler
+from bpy_extras.object_utils import world_to_camera_view
 
 GLB_PATH = "/home/runvnc/cdock/cdock_riscv_previs.glb"
 OUT_DIR = "/home/runvnc/cdock/previs_frames"
@@ -250,21 +252,48 @@ def cad_insert_offset_y(t_norm):
 TOTAL_FRAMES = 240  # 10.0s @ 24fps
 frames_to_render = [0, 60, 96, 180] if TEST_ONLY else list(range(TOTAL_FRAMES))
 
+anchors_out = {}
+
+def proj_px(pt_mm):
+    co_ndc = world_to_camera_view(scene, cam_obj, mm(*pt_mm))
+    px = co_ndc.x * scene.render.resolution_x
+    py = (1.0 - co_ndc.y) * scene.render.resolution_y
+    return [round(px, 2), round(py, 2)]
+
 for f in frames_to_render:
     t = f / float(TOTAL_FRAMES)
     c_mm, tg_mm, lens = sample_orbit(t)
     cam_obj.location = mm(*c_mm)
     target_empty.location = mm(*tg_mm)
     cam_data.lens = lens
-    # Spin 3D vector wireframe spacecraft 1 full revolution over 14s
+    # Spin 3D vector wireframe spacecraft 1 full revolution over 10s
     holo_pivot.rotation_euler = Euler((0.0, 0.0, t * math.pi * 2.0), 'XYZ')
     # Slide CAD cartridge smoothly into the front-left USB-A bay
     cad_dy = cad_insert_offset_y(t)
     cad_pivot.location = mm(-125.0, cad_dy, 26.0)
     scene.frame_set(f)
+    bpy.context.view_layer.update()
+
+    # Record exact 3D-projected pixel anchors for razor-sharp HUD callout labels
+    anchors_out[f"frame_{f:04d}.png"] = {
+        "oled":      proj_px((-178, 138, 178)),
+        "holo":      proj_px((   0, 144, 228)),
+        "epaper":    proj_px(( 172, 143, 178)),
+        "cad":       proj_px((-125, -18 + cad_dy, 26)),
+        "debug":     proj_px((-174,  78,  86)),
+        "pen":       proj_px((  48,  82,  75)),
+        "keyboard":  proj_px((-116, -34, -84)),
+        "trackpad":  proj_px(( -24, -34, -95)),
+        "trackball": proj_px(( 186, -48, -82)),
+        "dial":      proj_px(( 186,   2, -84)),
+    }
+
     scene.render.filepath = os.path.join(OUT_DIR, f"frame_{f:04d}.png")
     bpy.ops.render.render(write_still=True)
     if f % 40 == 0 or TEST_ONLY:
         print(f"Rendered frame {f:04d}/{TOTAL_FRAMES-1} (cad_dy={cad_dy:.1f}mm)")
+
+with open(os.path.join(OUT_DIR, "anchors.json"), "w") as af:
+    json.dump(anchors_out, af, indent=2)
 
 print("DONE")

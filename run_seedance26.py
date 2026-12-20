@@ -7,7 +7,7 @@ from pathlib import Path
 import requests
 
 ENV_PATH = Path("/home/runvnc/terse/.env")
-OUT_MP4 = Path("/home/runvnc/cdock/cdock_riscv_seedance26_1080p.mp4")
+OUT_MP4 = Path("/home/runvnc/cdock/cdock_riscv_seedance26_1080p_v2.mp4")
 VIDEO_URL = "https://raw.githubusercontent.com/runvnc/cdock/main/cdock_riscv_previs.mp4"
 ENDPOINT = "https://queue.fal.run/bytedance/seedance-2.6/reference-to-video"
 
@@ -54,18 +54,11 @@ PROMPT = (
     "warm-white hidden LED strip tucked under the top inner lip softly illuminating the matte off-white e-ink page, "
     "which shows a crisp black-ink spacecraft technical manual ('ORBITAL SURVEY CRAFT // MK-IV') with an orthographic "
     "line-art blueprint at the top and neat printed specification tables below. "
-    "STEADY PERSISTENT SEPARATE CALLOUT LABELS (NO FAST FLASHING): "
-    "Display clean, understated, razor-sharp minimalist technical callout labels with thin leader lines that fade in "
-    "gently at the start and STAY CALMLY VISIBLE throughout the shot, labeling EVERY component SEPARATELY: "
-    "'CURVED OLED · 1920×1440' (left screen); "
-    "'8\" HEAD-TRACKED PEPPER'S GHOST · 1920×1440' (center hologram); "
-    "'7\" E-PAPER · 1680×1264' (right recessed screen); "
-    "'3D HAPTIC PEN' (pointing clearly to the docked horizontal stylus with rear fins on the center-right deck); "
-    "'USB CARTRIDGES' (pointing to the inserting CAD cartridge); "
-    "'SPLIT ERGO KEYBOARD' (pointing to the left/right tented key halves); "
-    "'TRACKPAD' (pointing separately to the flat rectangular center glass touchpad); "
-    "'TRACKBALL' (pointing separately to the blue sphere on the far right wing); and "
-    "'ROTARY DIAL' (pointing separately to the round knob directly behind the trackball on the far right wing). "
+    "HUD CALLOUT LABELS (EXACT PRESERVATION): "
+    "Preserve ALL NINE minimalist dark-translucent cyan-bordered HUD callout labels, their exact spelling, "
+    "exact positions, and exact tracking leader lines from @Video1 without changing, duplicating, or moving any label: "
+    "'CURVED OLED · 1920x1440', '8\" HEAD-TRACKED PEPPER'S GHOST', '7\" E-PAPER · 1680x1264', 'USB CARTRIDGES', "
+    "'3D HAPTIC PEN', 'SPLIT ERGO KEYBOARD', 'TRACKPAD', 'TRACKBALL', and 'ROTARY DIAL'. Keep every label crisp and legible. "
     "AUDIO: NO spoken voice, NO narration, NO talking. Only quiet studio ambience, a very faint low-key electronic hum, "
     "and a subtle, soft tactile mechanical click when the CAD cartridge seats flush into its slot."
 )
