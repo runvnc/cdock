@@ -58,6 +58,20 @@ Both display options preserve **extra dock/bezel depth** around each screen to e
   - **Head-tracking parallax:** Dual compact sensors in the curved brow track eye/head position to shift the mirrored 3D render in real time.
 - **Right — Flush Gently-Curved CRT E-Paper Display:** Matching non-recessed rounded shallow-CRT housing with subtle faceplate curvature.
 
+### 3-Finger Haptic "Space Capsule" Controller (`haptic_capsule`) & Front-Panel Dock
+- **Purpose:** Precision 6-DOF spatial manipulation of the central Pepper's Ghost 3D hologram display with crisp tactile feedback (detents, snaps, boundaries).
+- **Form factor (`~34 mm wide × 28 mm tall`, `~20–25 g`):**
+  - **Lower grip waist:** 3 gentle concave finger dimples (120° apart) with steel-blue tactile pads for a natural thumb + index + middle tripod pinch.
+  - **Raised upper optical crown:** Flared dome sitting clear of fingertips, carrying an **asymmetric constellation of 5 passive IR retro-reflective dots** so `cdock`'s brow cameras keep an unobstructed 60–120 FPS lock without finger occlusion.
+  - **Sensor fusion:** Onboard **6-axis IMU** (200–500 Hz low-latency orientation/twist via Seeed XIAO nRF52840 Sense) fused with `cdock` brow camera optical pose (zero-drift absolute XYZ).
+  - **Haptics & power:** **10 mm LRA + TI DRV2605L** coupled directly into the grip waist + `100–150 mAh` LiPo.
+- **Front-panel magnetic storage & charging cradle (`cdock_helm_v8`):** Recessed circular magnetic bay centered on `cdock`'s sloped front instrument panel (directly below the hologram bay, between the two USB4 cartridge slots) with flush pogo-pin charging contacts—pinch straight off to use, snap back in to store & recharge.
+
+### Alternative: Fat 3D Haptic Stylus / Aerospace Wand (`haptic_pen` & `cdock_helm_v9`)
+- **Form factor (`~118 mm long × 22 mm max belly dia`):** Tapered nose nib + 3-finger grip scallops + flush steel-blue thumb pressure button, swelling fatter in the middle-rear barrel to easily accommodate the BLE/IMU board, 10 mm LRA, and a larger cylindrical LiPo battery.
+- **3-Axis Asymmetric IR Orientation Appendage:** Swept dorsal fin + asymmetric left/right lateral winglets on the rear tail carrying **6 non-coplanar passive IR tracking dots** behind the user's hand—eliminating roll ambiguity around the stylus axis so `cdock`'s brow cameras resolve full 6-DOF pose (pitch, yaw, roll, and XYZ).
+- **Front-panel horizontal magnetic cradle (`cdock_helm_v9`):** Sculpted horizontal magnetic trough with steel-blue trim centered directly beneath the Pepper's Ghost hologram bay for instant grab-and-dock storage and pogo-pin charging.
+
 *(Alternative explored in `cdock_articulated`: jointed/articulated top-mounted display stalks for independent screen positioning.)*
 
 ---

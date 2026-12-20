@@ -1,0 +1,55 @@
+# cdock — Mini "Space Capsule" 3-Finger Haptic Controller (Standalone Close-Up)
+# ~34mm wide x 28mm tall:
+# - Lower grip waist with 3 concave finger dimples (120 deg apart for thumb/index/middle)
+# - Raised upper optical crown (clear of fingertips) with 5 asymmetric IR tracking dots
+# - Flat magnetic base with 2 flush pogo-pin charging pads
+units("mm")
+
+# Smooth revolved capsule profile: flat magnetic base -> tapered grip waist -> flared optical crown -> domed top
+_capsule_prof = [
+  (0.0,  0.0),
+  (12.5, 0.0),
+  (14.0, 1.5),
+  (14.8, 4.5),
+  (14.2, 9.5),   # pinched ergonomic grip waist
+  (15.2, 14.5),
+  (16.8, 18.0),  # flared optical crown shoulder (keeps fingertips below IR dots!)
+  (16.6, 21.0),
+  (14.5, 24.5),  # chamfered upper optical facet
+  (10.5, 26.8),
+  (5.5,  27.8),
+  (0.0,  28.0)
+]
+
+# Sculpted white spacecraft capsule body with 3 gentle concave finger dimples (120 deg apart)
+capsule_body = revolve(_capsule_prof, segs=64)
+  | cut(sphere(10, segs=32, rings=16), at=(19.2, 0.0, 8.2))
+  | cut(sphere(10, segs=32, rings=16), at=(-9.6, 16.63, 8.2))
+  | cut(sphere(10, segs=32, rings=16), at=(-9.6, -16.63, 8.2))
+  | smooth(angle=55)
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.32)
+
+# Subtle steel-blue tactile grip pads nestled cleanly inside the 3 concave finger dimples
+_grip_pad = sphere(5.2, segs=24, rings=14) | scale(0.35, 1.0, 1.0) | move(9.4, 0, 8.2)
+grip_pads = _grip_pad
+  | add(_grip_pad | rot(0, 0, 120))
+  | add(_grip_pad | rot(0, 0, 240))
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.55)
+
+# Restrained teal collar ring cleanly seated around intact optical crown shoulder
+crown_ring = torus(16.4, 0.75, segs=64, rings=16)
+  | move(0, 0, 18.2)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+# Asymmetric constellation of 5 passive IR retro-reflective tracking dots on upper optical crown
+# (Unobstructed by fingers from all angles; asymmetry enables unambiguous 6-DOF pose solve!)
+ir_dot_1 = sphere(1.7, segs=20, rings=12) | move(14.6,   0.0, 22.8) | mat("ir_dot", color=(0.24, 0.36, 0.48), metallic=0.85, roughness=0.12)
+ir_dot_2 = sphere(1.7, segs=20, rings=12) | move(-8.5,  11.8, 22.8) | mat("ir_dot", color=(0.24, 0.36, 0.48), metallic=0.85, roughness=0.12)
+ir_dot_3 = sphere(1.7, segs=20, rings=12) | move(-6.0, -13.2, 22.8) | mat("ir_dot", color=(0.24, 0.36, 0.48), metallic=0.85, roughness=0.12)
+ir_dot_4 = sphere(1.7, segs=20, rings=12) | move( 4.2,   4.8, 27.2) | mat("ir_dot", color=(0.24, 0.36, 0.48), metallic=0.85, roughness=0.12)
+ir_dot_5 = sphere(1.7, segs=20, rings=12) | move(-5.8,  -1.5, 27.1) | mat("ir_dot", color=(0.24, 0.36, 0.48), metallic=0.85, roughness=0.12)
+
+# Flat magnetic base plate + 2 flush brass pogo-pin charging contacts on underside
+mag_base = cyl(10.5, 0.8, segs=48) | move(0, 0, 0.2) | mat("steel_blue", color=(0.30, 0.43, 0.56), metallic=0.4, roughness=0.35)
+pogo_1 = cyl(1.6, 0.9, segs=24) | move(-5.2, 0, 0.1) | mat("gold", color=(0.82, 0.68, 0.28), metallic=0.9, roughness=0.2)
+pogo_2 = cyl(1.6, 0.9, segs=24) | move( 5.2, 0, 0.1) | mat("gold", color=(0.82, 0.68, 0.28), metallic=0.9, roughness=0.2)

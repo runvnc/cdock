@@ -1,0 +1,261 @@
+# cdock — v8: Smooth Monolithic Starship Helm + Front-Panel Magnetic Haptic Capsule Dock
+# - Adds sculpted magnetic front-panel storage & charging cradle for the 3-finger haptic capsule
+# - Flush, subtly curved CRT displays on left (OLED) & right (E-Paper) — NOT deeply recessed
+# - Center ceiling-mounted Pepper's Ghost 3D hologram chamber
+# - Individual sculpted keycaps (light grey main, steel blue accents, restrained teal accent)
+# - Keyboard mounds & center trackpad bridge seamlessly integrated into the continuous white hull
+# - Plausible hidden interior-bottom clamping mechanism (captive bottom-access leadscrew jaws)
+# Z=0 is top of desk; Y=0 is front edge of desk (Y>0 on desk, Y<0 cantilevered front)
+units("mm")
+
+# --- Reference Desk Slab (cleanly behind the continuous white waterfall wall) ---
+desk_ref = box(600, 230, 26)
+  | move(0, 117, -13)
+  | mat("desk", color=(0.24, 0.27, 0.30), roughness=0.75)
+
+# --- High-Graduation 2D Side Profile (34 smooth points) ---
+base_prof = [
+  (-136, -86),
+  (-135, -78),
+  (-128, -71),
+  (-116, -68),
+  (-38,  -66),
+  (-24,  -62),
+  (-20,  -48),
+  (-24,  -26),
+  (-26,   -4),
+  (-24,   22),
+  (-18,   48),
+  (-8,    68),
+  (-4,    92),
+  (-4,   136),
+  (0,    154),
+  (10,   167),
+  (26,   175),
+  (48,   179),
+  (74,   177),
+  (98,   170),
+  (120,  157),
+  (138,  139),
+  (153,  116),
+  (164,   88),
+  (170,   58),
+  (171,   28),
+  (164,    6),
+  (154,   -4),
+  (92,   -56),
+  (42,   -94),
+  (10,  -100),
+  (-98, -101),
+  (-118, -99),
+  (-130, -93)
+]
+
+def slice_pts(sy, sz, dy, dz) = [(24 + (y - 24) * sy + dy, 38 + (z - 38) * sz + dz) for (y, z) in base_prof]
+
+_hull_loft = loft([
+  (-238, slice_pts(0.82, 0.78,  -2, -6)),
+  (-235, slice_pts(0.87, 0.84,  -1, -4)),
+  (-230, slice_pts(0.91, 0.89,   0, -2)),
+  (-222, slice_pts(0.95, 0.94,   0, -1)),
+  (-210, slice_pts(0.975,0.97,   0,  0)),
+  (-192, slice_pts(0.99, 0.99,   0,  1)),
+  (-150, slice_pts(0.998,1.005,  0,  2)),
+  (   0, slice_pts(1.00, 1.015,  0,  3)),
+  ( 150, slice_pts(0.998,1.005,  0,  2)),
+  ( 192, slice_pts(0.99, 0.99,   0,  1)),
+  ( 210, slice_pts(0.975,0.97,   0,  0)),
+  ( 222, slice_pts(0.95, 0.94,   0, -1)),
+  ( 230, slice_pts(0.91, 0.89,   0, -2)),
+  ( 235, slice_pts(0.87, 0.84,  -1, -4)),
+  ( 238, slice_pts(0.82, 0.78,  -2, -6))
+])
+  | rot(90, 0, 90)
+  | smooth(angle=65)
+
+# Integrated sculpted white ergonomic keyboard mounds & central trackpad bridge
+# Merged directly into the continuous white monolith so keyboard/trackpad flow out of the body!
+_kb_mound_l = box(136, 114, 34) | bevel("all", 14, segs=5) | rot(0, -15, -10) | move(-100, -64, -72)
+_kb_mound_r = box(136, 114, 34) | bevel("all", 14, segs=5) | rot(0,  15,  10) | move( 100, -64, -72)
+_pad_bridge = box(84,  112, 34) | bevel("all", 14, segs=5) | move(0, -64, -74)
+
+monolith = _hull_loft
+  # Cut exact desk-edge slot behind the continuous white waterfall wall
+  | cut(box(620, 240, 28), at=(0, 122, -14))
+  # Carve smooth ergonomic keyboard bay extending partly under desk
+  | cut(box(366, 148, 56) | bevel("all", 16, segs=5), at=(0, -52, -52))
+  # Merge the tented white keyboard mounds & central trackpad bridge right into the white hull!
+  | add(_kb_mound_l)
+  | add(_kb_mound_r)
+  | add(_pad_bridge)
+  # Subtle flush pocket for central glass trackpad
+  | cut(box(54, 62, 6) | bevel("all", 2.5, segs=3), at=(0, -64, -57))
+  # Carve ONLY the center Pepper's Ghost hologram optical cavity (left & right CRTs are NOT deeply recessed!)
+  | cut(box(106, 76, 76) | bevel("all", 16, segs=5), at=(0, 26, 118))
+  # Carve 2x flush USB4 cartridge slots into the curved lower instrument fascia
+  | cut(box(100, 34, 20) | bevel("all", 5, segs=4), at=(-112, -16, 26))
+  | cut(box(100, 34, 20) | bevel("all", 5, segs=4), at=(112, -16, 26))
+  # Carve front-panel magnetic storage & charging cradle for the 3-finger haptic capsule!
+  | cut(cyl(19.5, 22, segs=48, axis=y) | rot(14, 0, 0), at=(0, -14, 42))
+  # Carve integrated rear-spine cartridge bays (PCIe 5.0 + 2x M.2)
+  | cut(box(122, 24, 34) | bevel("all", 5, segs=4), at=(0, 130, 136))
+  | cut(box(24, 52, 26) | bevel("all", 4, segs=3), at=(112, 132, 120))
+  | cut(box(24, 52, 26) | bevel("all", 4, segs=3), at=(144, 128, 116))
+  # Carve 2 flush bottom-access clamp adjustment ports on the interior underbelly (hidden from front/top/side!)
+  | cut(cyl(18, 28), at=(-130, 52, -92))
+  | cut(cyl(18, 28), at=( 130, 52, -92))
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+# --- Hidden Interior-Bottom Clamping Mechanism (visible when orbiting underneath in 3D!) ---
+# Internal TPU-padded sliding clamp jaws driven upward against underside of desk (Z = -28..-38)
+clamp_jaw_l = box(44, 64, 10) | bevel("all", 3, segs=3) | move(-130, 58, -33) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_jaw_r = box(44, 64, 10) | bevel("all", 3, segs=3) | move( 130, 58, -33) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+# Captive vertical M8 leadscrews + recessed knurled thumbwheels inside bottom-access pockets
+clamp_screw_l = cyl(4.5, 58) | move(-130, 52, -62) | mat("steel_metal", color=(0.65, 0.68, 0.72), metallic=0.8, roughness=0.25)
+clamp_screw_r = cyl(4.5, 58) | move( 130, 52, -62) | mat("steel_metal", color=(0.65, 0.68, 0.72), metallic=0.8, roughness=0.25)
+clamp_dial_l  = cyl(14, 10)  | move(-130, 52, -89) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+clamp_dial_r  = cyl(14, 10)  | move( 130, 52, -89) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+
+# --- Flush Integrated Steel-Blue Glass Touchpad ---
+touchpad = box(50, 58, 3.5) | bevel("all", 1.5, segs=3) | move(0, -64, -58) | mat("pad_blue", color=(0.24, 0.36, 0.48), roughness=0.14)
+
+# --- Individual Sculpted Keycaps (3 colors: main light grey, steel blue accents, LESS teal!) ---
+def keycap(kx, ky) = box(14.5, 14.5, 6.5) | bevel("top_rim", 2.2, segs=3) | move(kx, ky, 3.2)
+
+# Left Split Ergo Half (4x6 matrix + 3 thumb keys, mounted seamlessly on _kb_mound_l top plane)
+keys_l_grey = keycap(-26.25, -18.25)
+  | array(5, (17.5, 0, 0))
+  | array(4, (0, 17.5, 0))
+  | rot(0, -15, -10)
+  | move(-100, -64, -53)
+  | mat("key_grey", color=(0.80, 0.82, 0.84), roughness=0.42)
+
+keys_l_blue = keycap(-43.75, -18.25)
+  | array(4, (0, 17.5, 0))
+  | add(keycap(14, -36))
+  | add(keycap(33, -39))
+  | rot(0, -15, -10)
+  | move(-100, -64, -53)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+
+keys_l_teal = keycap(52, -43)
+  | rot(0, -15, -10)
+  | move(-100, -64, -53)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.32)
+
+# Right Split Ergo Half (mirrored 4x6 + 3 thumb keys)
+keys_r_grey = keycap(-43.75, -18.25)
+  | array(5, (17.5, 0, 0))
+  | array(4, (0, 17.5, 0))
+  | rot(0, 15, 10)
+  | move(100, -64, -53)
+  | mat("key_grey", color=(0.80, 0.82, 0.84), roughness=0.42)
+
+keys_r_blue = keycap(43.75, -18.25)
+  | array(4, (0, 17.5, 0))
+  | add(keycap(-14, -36))
+  | add(keycap(-33, -39))
+  | rot(0, 15, 10)
+  | move(100, -64, -53)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+
+keys_r_teal = keycap(-52, -43)
+  | rot(0, 15, 10)
+  | move(100, -64, -53)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.32)
+
+# --- Integrated 3-Tier Cartridges (Steel-blue primary trim, restrained teal accents) ---
+usb4_l = box(94, 96, 17) | bevel("all", 4.5, segs=4) | move(-112, 24, 26) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+usb4_r = box(94, 96, 17) | bevel("all", 4.5, segs=4) | move(112, 24, 26)  | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+latch_l = box(52, 5, 5.5) | bevel("all", 2, segs=3) | move(-112, -25, 23) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.34)
+latch_r = box(52, 5, 5.5) | bevel("all", 2, segs=3) | move(112, -25, 23)  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.34)
+
+pcie5_cart = box(116, 20, 62) | bevel("all", 5, segs=4) | move(0, 130, 148) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+pcie5_stripe = box(92, 22, 5) | bevel("all", 2, segs=3) | move(0, 130, 168) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.34)
+
+m2_1 = box(20, 48, 30) | bevel("all", 4, segs=4) | rot(-25, 0, 0) | move(112, 132, 130) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.35, roughness=0.35)
+m2_2 = box(20, 48, 30) | bevel("all", 4, segs=4) | rot(-25, 0, 0) | move(144, 128, 126) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.35, roughness=0.35)
+
+# --- Left & Right: FLUSH Gently-Curved CRT Displays (NOT deeply recessed!) ---
+# Subtle convex CRT curvature (large R=520mm sphere intersection) seated cleanly proud of bezel
+def make_crt_glass(w, h) = box(w, 14, h) | bevel("all", 4, segs=4) | intersect(sphere(520, segs=48, rings=24) | move(0, 513, 0)) | smooth(angle=55)
+
+oled_bezel = box(128, 12, 80)
+  | bevel("all", 5.5, segs=4)
+  | rot(3, 0, 0)
+  | move(-138, -2, 118)
+  | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.34)
+
+oled_screen = make_crt_glass(116, 68)
+  | rot(3, 0, 0)
+  | move(-138, -5.5, 118)
+  | mat("oled", color=(0.06, 0.11, 0.16), roughness=0.08, emissive=(0.03, 0.14, 0.20))
+
+epaper_bezel = box(128, 12, 80)
+  | bevel("all", 5.5, segs=4)
+  | rot(3, 0, 0)
+  | move(138, -2, 118)
+  | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.34)
+
+epaper_screen = make_crt_glass(116, 68)
+  | rot(3, 0, 0)
+  | move(138, -5.5, 118)
+  | mat("epaper", color=(0.89, 0.90, 0.88), roughness=0.72)
+
+# --- Center: CEILING-MOUNTED Pepper's Ghost 3D Hologram Chamber ---
+holo_back = box(100, 4, 72) | move(0, 62, 118) | mat("holo_black", color=(0.03, 0.04, 0.05), roughness=0.95)
+holo_floor = box(100, 64, 3) | move(0, 30, 82) | mat("holo_black", color=(0.03, 0.04, 0.05), roughness=0.95)
+ceiling_oled = box(92, 46, 3) | rot(-10, 0, 0) | move(0, 32, 152) | mat("ceiling_src", color=(0.06, 0.20, 0.24), emissive=(0.05, 0.35, 0.38), roughness=0.15)
+peppers_glass = box(98, 1.5, 76) | rot(-40, 0, 0) | move(0, 30, 118) | mat("beamsplitter", color=(0.55, 0.86, 0.90), alpha=0.22, roughness=0.04)
+holo_pad = cyl(18, 3) | move(0, 44, 84) | mat("steel_blue", color=(0.20, 0.30, 0.40), roughness=0.4)
+holo_ring = torus(14, 1.6) | move(0, 44, 86) | mat("teal_glow", color=(0.14, 0.84, 0.82), emissive=(0.14, 0.78, 0.76), roughness=0.15)
+holo_core = icosphere(11, subdiv=1) | move(0, 36, 118) | mat("holo_proj", color=(0.20, 0.92, 0.90), emissive=(0.18, 0.85, 0.85), alpha=0.52, roughness=0.1)
+holo_orbit = torus(19, 1.2) | rot(62, 18, 0) | move(0, 36, 118) | mat("holo_orbit", color=(0.45, 0.78, 0.95), emissive=(0.25, 0.60, 0.85), alpha=0.62, roughness=0.1)
+
+# Head-tracking dual sensors integrated cleanly into the curved brow
+tracker_bar = box(54, 6, 7) | bevel("all", 2.4, segs=4) | move(0, 2, 162) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.32)
+tracker_l = cyl(2.4, 4, axis=y) | move(-13, -2, 162) | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+tracker_r = cyl(2.4, 4, axis=y) | move(13, -2, 162)  | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+
+# Subtle integrated console controls flanking the front-panel magnetic haptic capsule dock
+knob_1 = cyl(6.5, 8, axis=y) | move(-38, -20, 44) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.32)
+knob_2 = cyl(6.5, 8, axis=y) | move( 38, -20, 44) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.32)
+led_bar = box(26, 3.5, 3.5) | bevel("all", 1.3, segs=3) | move(0, -13, 68) | mat("teal_glow", color=(0.14, 0.78, 0.76), emissive=(0.12, 0.72, 0.72), roughness=0.2)
+
+# --- Front-Panel Magnetic Cradle + Docked 3-Finger Haptic Space-Capsule Controller ---
+dock_collar = torus(19.5, 2.0, segs=48, rings=16)
+  | rot(104, 0, 0)
+  | move(0, -21, 42)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+
+_cap_prof = [
+  (0.0,  0.0), (12.5, 0.0), (14.0, 1.5), (14.8, 4.5), (14.2, 9.5),
+  (15.2, 14.5), (16.8, 18.0), (16.6, 21.0), (14.5, 24.5),
+  (10.5, 26.8), (5.5, 27.8), (0.0, 28.0)
+]
+
+haptic_capsule = revolve(_cap_prof, segs=48)
+  | cut(sphere(10, segs=24, rings=12), at=(19.2, 0.0, 8.2))
+  | cut(sphere(10, segs=24, rings=12), at=(-9.6, 16.63, 8.2))
+  | cut(sphere(10, segs=24, rings=12), at=(-9.6, -16.63, 8.2))
+  | rot(104, 0, 0)
+  | move(0, -16, 42)
+  | smooth(angle=55)
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.32)
+
+capsule_ring = torus(16.4, 0.75, segs=48, rings=14)
+  | move(0, 0, 18.2)
+  | rot(104, 0, 0)
+  | move(0, -16, 42)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+_ir_dots = sphere(1.7, segs=16, rings=10) | move(14.6, 0.0, 22.8)
+  | add(sphere(1.7, segs=16, rings=10) | move(-8.5, 11.8, 22.8))
+  | add(sphere(1.7, segs=16, rings=10) | move(-6.0, -13.2, 22.8))
+  | add(sphere(1.7, segs=16, rings=10) | move(4.2, 4.8, 27.2))
+  | add(sphere(1.7, segs=16, rings=10) | move(-5.8, -1.5, 27.1))
+
+capsule_ir_dots = _ir_dots
+  | rot(104, 0, 0)
+  | move(0, -16, 42)
+  | mat("ir_dot", color=(0.24, 0.36, 0.48), metallic=0.85, roughness=0.12)

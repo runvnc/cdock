@@ -6,14 +6,16 @@ A modular, cassette-futurist desktop I/O console / control deck combining:
 - **3-tier modular cartridge system:** 2× hot-swap USB4 (guided floating USB-C + cam-lever latch), 2× compact Direct M.2, and 1× vertical direct-mount PCIe 5.0
 - **Triple display array:** Flush gently-curved shallow-CRT OLED (left), ceiling-mounted Pepper's Ghost 3D parallax hologram chamber with brow head-tracking (center), and flush gently-curved shallow-CRT e-paper display (right)
 
-![cdock v7 isometric render](cdock_helm_v7_iso.png)
+![cdock v9 isometric render](cdock_helm_v9_iso.png)
 
 ## Design Document
-See [DESIGN.md](DESIGN.md) for the full architecture, dimensions, optical layout, clamping mechanism, and open design questions.
+See [DESIGN.md](DESIGN.md) for the full architecture, dimensions, optical layout, clamping mechanism, haptic controllers, and open design questions.
 
 ## CAD Models (`Sculta`)
 Models are written in [Sculta-Pipe](https://github.com/wrong-nebula/sculta) (`.sculta`) and exported to `.glb` + 4-view / isometric `.png` renders:
-- **`cdock_helm_v7.sculta`** — Latest smooth lofted monolith with flush gently-curved CRTs, individual 3-color sculpted keycaps, integrated flowing keyboard/trackpad deck, and hidden interior-bottom clamp
+- **`cdock_helm_v9.sculta` + `haptic_pen.sculta`** — Latest smooth lofted monolith with horizontal front-panel magnetic dock + fat 3D haptic stylus with asymmetric 3-axis IR orientation tail-fins
+- **`cdock_helm_v8.sculta` + `haptic_capsule.sculta`** — Circular front-panel magnetic dock + mini 3-finger space-capsule haptic controller with 5-dot IR crown
+- **`cdock_helm_v7.sculta`** — Smooth lofted monolith with flush gently-curved CRTs, individual 3-color sculpted keycaps, integrated flowing keyboard/trackpad deck, and hidden interior-bottom clamp
 - **`cdock_helm_v5.sculta` / `v6.sculta`** — Earlier lofted helm iterations
 - **`cdock_alien_v4.sculta`** — First continuous swept white monolith
 - **`cdock_integrated.sculta` / `v2` / `v3`** — Earlier retro-beige integrated console hood studies
