@@ -9,11 +9,11 @@
 | Qty | Item | Est. Unit | Est. Total | Notes |
 | :---: | :--- | :---: | :---: | :--- |
 | 2 | **Wisecoco 7.8" Flexible AMOLED** (`1920×1440`, bendable, w/ MIPI-HDMI driver board) | `$325` | **`$650`** | 1× curved left CRT display + 1× center ceiling Pepper's Ghost emitter |
-| 1 | **Waveshare E-Ink Display** *(exact model TBD)* | `$75` | **`$75`** | Right vertical portrait e-paper bay |
+| 1 | **7.0" ePaper Display (`1680×1264`, 300 PPI, SPI/I2C)** — `SKU: DMAYE07001NNA` | `$69` | **`$69`** | Right vertical portrait bay (`~107 × 142 mm` active area, driven over SPI by Radxa Zero 3W / ESP32) |
 | 1 | **Pepper's Ghost Beam-Splitter** *(1–2 mm AR-coated glass or thin acrylic)* | `$15–$35` | **`$15–$35`** | First-surface 50/50 or 30/70 recommended to prevent double-ghosting |
 | 2 | **Compact Stereo / IR Tracking Camera Modules** | `$12–$25` | **`$25–$50`** | Brow head-tracking + 3D pen IR pose tracking |
 
-**Subtotal (Displays & Optics):** **`$765 – $810`**
+**Subtotal (Displays & Optics):** **`$759 – $804`**
 
 ---
 
@@ -77,8 +77,8 @@
 
 | Build Tier | Electronics & Optics | Enclosure & Hardware | **Estimated Grand Total** |
 | :--- | :---: | :---: | :---: |
-| **Value Build** *(JLC3DP SLA + DIY UV coat)* | `$1,059 – $1,291` | `$420 – $795` | **`~$1,480 – $2,085`** |
-| **PCBWay + DIY UV Coat** | `$1,059 – $1,291` | `$560 – $1,145` | **`~$1,620 – $2,435`** |
-| **PCBWay + Factory Pro Paint** | `$1,059 – $1,291` | `$700 – $1,360` | **`~$1,760 – $2,650`** |
+| **Value Build** *(JLC3DP SLA + DIY UV coat)* | `$1,053 – $1,285` | `$420 – $795` | **`~$1,473 – $2,080`** |
+| **PCBWay + DIY UV Coat** | `$1,053 – $1,285` | `$560 – $1,145` | **`~$1,613 – $2,430`** |
+| **PCBWay + Factory Pro Paint** | `$1,053 – $1,285` | `$700 – $1,360` | **`~$1,753 – $2,645`** |
 
-*(Biggest single cost driver is the pair of 7.8" flexible AMOLEDs at `$650`—swapping the hidden ceiling Pepper's Ghost emitter to a rigid 5.5"–6" AMOLED like the ~$90 Waveshare 5.5" HDMI AMOLED would immediately save `~$235` while keeping the left display flexible/curved!)*
+*(Keeping both 7.8" `1920×1440` 4:3 OLEDs maximizes resolution and visual impact for complex 3D Pepper's Ghost scenes, and the 7.0" `1680×1264` 300-PPI e-paper fits the right portrait bay almost 1:1 while driving cleanly over SPI without needing an HDMI port.)*
