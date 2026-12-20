@@ -249,8 +249,8 @@ def cad_insert_offset_y(t_norm):
     u = u * u * (3.0 - 2.0 * u)
     return -105.0 * (1.0 - u)
 
-TOTAL_FRAMES = 240  # 10.0s @ 24fps
-frames_to_render = [0, 60, 96, 180] if TEST_ONLY else list(range(TOTAL_FRAMES))
+TOTAL_FRAMES = 120  # 5.0s @ 24fps
+frames_to_render = [0, 30, 48, 90] if TEST_ONLY else list(range(TOTAL_FRAMES))
 
 anchors_out = {}
 

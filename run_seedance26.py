@@ -30,7 +30,7 @@ PROMPT = (
     "onto its front edge, with the split ergonomic keyboard tray suspended in mid-air BELOW the desk. "
     "- Preserve the exact smooth ±40° left-then-right camera rotation and the unmistakable mechanical motion of the "
     "front-left CAD USB cartridge starting pulled far out and sliding smoothly ALL THE WAY INTO its front slot "
-    "between 2 and 5 seconds until it seats flush. "
+    "between 1 and 2.5 seconds until it seats flush. "
     "- CRITICAL TRACKPAD RULE: The center area between the left and right keyboard halves is a COMPLETELY FLAT "
     "rectangular dark-blue glass TRACKPAD—do NOT put any circular dial, knob, or wheel on or near the trackpad! "
     "The glossy deep-blue TRACKBALL and the machined ROTARY DIAL sit strictly on the FAR RIGHT ergonomic wing. "
@@ -75,10 +75,10 @@ def main():
         "video_urls": [VIDEO_URL],
         "aspect_ratio": "1:1",
         "resolution": "1080p",
-        "duration": "10",
+        "duration": "5",
         "generate_audio": True,
     }
-    print(f"Submitting 10s 1:1 1080p Seedance 2.6 job to {ENDPOINT} ...", flush=True)
+    print(f"Submitting 5s 1:1 1080p Seedance 2.6 job to {ENDPOINT} ...", flush=True)
     r = requests.post(ENDPOINT, headers=headers, json=payload, timeout=60)
     if r.status_code >= 400:
         print(f"ERROR {r.status_code}: {r.text}", flush=True)
