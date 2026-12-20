@@ -81,6 +81,8 @@ BASE_CSS = """
   .meta { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
   .img-wrap { display: block; background: #f4f4f2; }
   .img-wrap img { display: block; width: 100%; height: auto; }
+  .vid-wrap { display: block; background: #0f1215; }
+  .vid-wrap video { display: block; width: 100%; height: auto; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
   .chip {
     font-size: 0.75rem;
@@ -287,6 +289,11 @@ def render_markdown(md_text: str) -> str:
 
 
 def build_index() -> bytes:
+    videos = sorted(
+        [p for p in ROOT.iterdir() if p.is_file() and p.suffix.lower() in {".mp4", ".webm"}],
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
     images = sorted(
         [p for p in ROOT.iterdir() if p.is_file() and p.suffix.lower() in {".png", ".svg", ".jpg", ".jpeg", ".webp"}],
         key=lambda p: p.stat().st_mtime,
@@ -302,6 +309,26 @@ def build_index() -> bytes:
         latest_glb_btn = f'<a class="btn btn-primary" href="/view3d/{urllib.parse.quote(glbs[0].name)}">3D: {html.escape(glbs[0].stem)}</a>'
 
     cards = []
+    for vid in videos:
+        mtime = int(vid.stat().st_mtime)
+        ts = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M:%S")
+        url = f"/{urllib.parse.quote(vid.name)}?t={mtime}"
+        size_mb = vid.stat().st_size / (1024 * 1024)
+        cards.append(f"""
+        <article class="card">
+          <div class="card-head">
+            <span class="name">{html.escape(vid.name)}</span>
+            <span class="meta">{ts} · {size_mb:.1f} MB</span>
+          </div>
+          <div class="vid-wrap">
+            <video src="{url}" controls loop playsinline muted preload="metadata"></video>
+          </div>
+          <div class="chips">
+            <a class="chip chip-3d" href="{url}" target="_blank">OPEN MP4</a>
+            <a class="chip" href="{url}" download>DOWNLOAD</a>
+          </div>
+        </article>
+        """)
     for img in images:
         stem = img.stem
         base_stem = stem[:-4] if stem.endswith("_iso") else stem
@@ -345,6 +372,7 @@ def build_index() -> bytes:
     <h1 class="brand"><span>cdock</span> // render viewer</h1>
     <div class="actions">
       {latest_glb_btn}
+      <a class="btn" href="/DESIGN_RISCV.md">DESIGN_RISCV.md</a>
       <a class="btn" href="/DESIGN.md">DESIGN.md</a>
       <button class="btn" onclick="location.reload()">Refresh</button>
     </div>
@@ -411,6 +439,7 @@ def build_glb_viewer_page(path: Path) -> bytes:
     <div class="actions">
       <a class="btn" href="/">← Gallery</a>
       <a class="btn" href="{glb_url}" download>Download GLB</a>
+      <a class="btn" href="/DESIGN_RISCV.md">DESIGN_RISCV.md</a>
       <a class="btn" href="/DESIGN.md">DESIGN.md</a>
     </div>
   </header>
