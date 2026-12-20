@@ -17,7 +17,6 @@ scene = bpy.context.scene
 # 2. Import GLB
 bpy.ops.import_scene.gltf(filepath=GLB_PATH)
 
-# Inspect imported bounds & locate holo objects
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
 min_v = Vector((1e9, 1e9, 1e9))
 max_v = Vector((-1e9, -1e9, -1e9))
@@ -29,22 +28,53 @@ for obj in meshes:
             max_v[i] = max(max_v[i], wc[i])
 
 size = max_v - min_v
-center = (min_v + max_v) * 0.5
-print(f"IMPORTED {len(meshes)} meshes | min={min_v} max={max_v} size={size} center={center}")
-
-# Determine scale factor relative to mm (if imported in meters, max_dim ~ 0.76; if mm, ~ 760)
 scale_mm = 1.0 if max(size) > 10.0 else 0.001
-print(f"Detected scale_mm = {scale_mm}")
+print(f"IMPORTED {len(meshes)} meshes | size={size} | scale_mm={scale_mm}")
 
 def mm(x, y, z):
     return Vector((x * scale_mm, y * scale_mm, z * scale_mm))
 
-# 3. Enhance hologram materials & create pivot for spinning spacecraft at exact mesh center
-holo_objs = [o for o in meshes if "holo_core" in o.name.lower() or "holo_orbit" in o.name.lower()]
-print("Holo spin objects:", [o.name for o in holo_objs])
+# 3. Replace small floating desk_ref slab with a FULL architectural desk + legs + studio room
+for obj in list(meshes):
+    if "desk_ref" in obj.name.lower():
+        obj.hide_render = True
+        obj.hide_viewport = True
 
-# Compute exact world-space center of holo_core so it spins in place inside the chamber!
+def make_mat(name, color, roughness=0.5, metallic=0.0):
+    m = bpy.data.materials.new(name=name)
+    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+        bsdf.inputs["Roughness"].default_value = roughness
+        bsdf.inputs["Metallic"].default_value = metallic
+    return m
+
+desk_mat = make_mat("FullDeskTop", (0.12, 0.13, 0.15), roughness=0.45, metallic=0.05)
+leg_mat = make_mat("DeskLegs", (0.06, 0.07, 0.08), roughness=0.35, metallic=0.7)
+floor_mat = make_mat("StudioFloor", (0.09, 0.10, 0.12), roughness=0.8)
+
+def add_box(name, size_mm, center_mm, mat):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=mm(*center_mm))
+    obj = bpy.context.active_object
+    obj.name = name
+    obj.scale = (size_mm[0] * scale_mm, size_mm[1] * scale_mm, size_mm[2] * scale_mm)
+    obj.data.materials.append(mat)
+    return obj
+
+# Full wide desk top (front edge at Y=2 mm, top at Z=0 mm, thickness 26 mm — exact clamp fit!)
+add_box("FullDeskTop", (2200, 900, 26), (0, 452, -13), desk_mat)
+# Four sturdy desk legs descending to floor at Z = -720 mm (clearly showing open legroom under keyboard!)
+add_box("DeskLegFL", (48, 48, 700), (-820,  60, -376), leg_mat)
+add_box("DeskLegFR", (48, 48, 700), ( 820,  60, -376), leg_mat)
+add_box("DeskLegBL", (48, 48, 700), (-820, 820, -376), leg_mat)
+add_box("DeskLegBR", (48, 48, 700), ( 820, 820, -376), leg_mat)
+# Subtle cross-bar under rear of desk + studio floor far below
+add_box("DeskCrossbar", (1640, 32, 40), (0, 760, -180), leg_mat)
+add_box("StudioFloor", (6000, 6000, 20), (0, 400, -736), floor_mat)
+
+# 4. Crisp 3D Vector Wireframe Hologram Spaceship (ZERO fog/blur!)
 bpy.context.view_layer.update()
+holo_objs = [o for o in meshes if "holo_core" in o.name.lower() or "holo_orbit" in o.name.lower()]
 h_min = Vector((1e9, 1e9, 1e9))
 h_max = Vector((-1e9, -1e9, -1e9))
 for ho in holo_objs:
@@ -54,43 +84,81 @@ for ho in holo_objs:
             h_min[i] = min(h_min[i], wc[i])
             h_max[i] = max(h_max[i], wc[i])
 holo_center = (h_min + h_max) * 0.5
-print("Exact holo_center:", holo_center)
 
 holo_pivot = bpy.data.objects.new("HoloPivot", None)
 scene.collection.objects.link(holo_pivot)
 holo_pivot.location = holo_center
 bpy.context.view_layer.update()
 
+# Crisp shader-based 3D vector wireframe material (zero geometry spikes, razor-sharp cyan lines!)
+wire_mat = bpy.data.materials.new(name="CrispVectorWire")
+wn = wire_mat.node_tree.nodes
+wl = wire_mat.node_tree.links
+wn.clear()
+out_n = wn.new("ShaderNodeOutputMaterial")
+mix_n = wn.new("ShaderNodeMixShader")
+trans_n = wn.new("ShaderNodeBsdfTransparent")
+emit_n = wn.new("ShaderNodeEmission")
+emit_n.inputs["Color"].default_value = (0.12, 0.96, 1.0, 1.0)
+emit_n.inputs["Strength"].default_value = 4.5
+wf_n = wn.new("ShaderNodeWireframe")
+wf_n.use_pixel_size = True
+wf_n.inputs["Size"].default_value = 1.6
+wl.new(wf_n.outputs["Fac"], mix_n.inputs["Fac"])
+wl.new(trans_n.outputs["BSDF"], mix_n.inputs[1])
+wl.new(emit_n.outputs["Emission"], mix_n.inputs[2])
+wl.new(mix_n.outputs["Shader"], out_n.inputs["Surface"])
+
 for ho in holo_objs:
     world_mat = ho.matrix_world.copy()
     ho.parent = holo_pivot
     ho.matrix_parent_inverse = holo_pivot.matrix_world.inverted()
     ho.matrix_world = world_mat
+    if "holo_core" in ho.name.lower():
+        ho.data.materials.clear()
+        ho.data.materials.append(wire_mat)
 
-# Tune emissive strength so glowing cyan holo & OLED pop cleanly without washing out the chamber
+# Make Pepper's Ghost glass ultra-clean subtle tint & keep chamber interior pitch black
 for mat in bpy.data.materials:
     if not mat.node_tree:
         continue
     bsdf = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
     if bsdf:
         name = mat.name.lower()
-        if any(k in name for k in ("holo_proj", "holo_orbit", "teal_glow")):
+        if "holo_orbit" in name or "teal_glow" in name:
             if "Emission Strength" in bsdf.inputs:
-                bsdf.inputs["Emission Strength"].default_value = 1.6
+                bsdf.inputs["Emission Strength"].default_value = 2.4
+        elif "beamsplitter" in name:
+            if "Alpha" in bsdf.inputs:
+                bsdf.inputs["Alpha"].default_value = 0.08
         elif "ceiling_src" in name:
             if "Emission Strength" in bsdf.inputs:
-                bsdf.inputs["Emission Strength"].default_value = 0.7
-        elif "oled" in name:
-            if "Emission Strength" in bsdf.inputs:
-                bsdf.inputs["Emission Strength"].default_value = 0.8
+                bsdf.inputs["Emission Strength"].default_value = 0.4
+        elif "holo_black" in name:
+            bsdf.inputs["Base Color"].default_value = (0.005, 0.007, 0.01, 1.0)
+            bsdf.inputs["Roughness"].default_value = 0.98
 
-# 4. Studio Lighting & Moody Clean Cyclorama World (sculptural contrast, zero blowouts)
+# 5. Group CAD Cartridge parts so we can animate plugging it into the front-left USB-A bay!
+cad_objs = [o for o in meshes if o.name.lower().startswith("cad_")]
+print("CAD cartridge animated parts:", [o.name for o in cad_objs])
+cad_pivot = bpy.data.objects.new("CadCartPivot", None)
+scene.collection.objects.link(cad_pivot)
+cad_pivot.location = mm(-125, 0, 26)
+bpy.context.view_layer.update()
+
+for co in cad_objs:
+    world_mat = co.matrix_world.copy()
+    co.parent = cad_pivot
+    co.matrix_parent_inverse = cad_pivot.matrix_world.inverted()
+    co.matrix_world = world_mat
+
+# 6. Studio Lighting & Clean Architectural Backdrop
 world = bpy.data.worlds.new("StudioWorld")
 scene.world = world
 bg = world.node_tree.nodes.get("Background")
 if bg:
-    bg.inputs[0].default_value = (0.16, 0.19, 0.23, 1.0)
-    bg.inputs[1].default_value = 0.35
+    bg.inputs[0].default_value = (0.13, 0.15, 0.19, 1.0)
+    bg.inputs[1].default_value = 0.30
 
 e_mult = 1.0 if scale_mm < 0.01 else 1e6
 def add_light(name, loc_mm, target_mm, watts, size_mm, color=(1.0, 1.0, 1.0)):
@@ -105,40 +173,32 @@ def add_light(name, loc_mm, target_mm, watts, size_mm, color=(1.0, 1.0, 1.0)):
     lobj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
     return lobj
 
-add_light("KeyLight",  (-680, -820, 780), (0, 60, 60),  18.0, 650, (1.00, 0.98, 0.95))
-add_light("FillLight", ( 820, -600, 380), (0, 60, 40),   6.5, 850, (0.86, 0.93, 1.00))
+add_light("KeyLight",  (-680, -820, 780), (0, 60, 60),  19.0, 650, (1.00, 0.98, 0.95))
+add_light("FillLight", ( 820, -600, 380), (0, 60, 40),   7.0, 850, (0.86, 0.93, 1.00))
 add_light("RimLight",  ( 150,  860, 740), (0, 80, 120), 14.0, 600, (0.88, 0.95, 1.00))
+add_light("UnderFill", (   0, -520, -240),(0, 40, -100), 3.0, 600, (0.85, 0.92, 1.00))
 
-# 5. Camera + Target Empty
+# 7. Camera + Target Empty
 cam_data = bpy.data.cameras.new("PrevisCam")
 cam_data.lens = 42.0
 cam_data.clip_start = 10.0 * scale_mm
-cam_data.clip_end = 10000.0 * scale_mm
+cam_data.clip_end = 15000.0 * scale_mm
 cam_obj = bpy.data.objects.new("PrevisCam", cam_data)
 scene.collection.objects.link(cam_obj)
 scene.camera = cam_obj
 
 target_empty = bpy.data.objects.new("CamTarget", None)
 scene.collection.objects.link(target_empty)
-
 track = cam_obj.constraints.new(type='TRACK_TO')
 track.target = target_empty
 track.track_axis = 'TRACK_NEGATIVE_Z'
 track.up_axis = 'UP_Y'
 
-# 6. Render Engine Config (Blender 5.3 EEVEE)
+# 8. Render Engine Config
 engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items]
-print("Available engines:", engines)
-if 'BLENDER_EEVEE' in engines:
-    scene.render.engine = 'BLENDER_EEVEE'
-elif 'BLENDER_EEVEE_NEXT' in engines:
-    scene.render.engine = 'BLENDER_EEVEE_NEXT'
-else:
-    scene.render.engine = 'CYCLES'
-
-if hasattr(scene, "eevee"):
-    if hasattr(scene.eevee, "taa_render_samples"):
-        scene.eevee.taa_render_samples = 24
+scene.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in engines else 'CYCLES'
+if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+    scene.eevee.taa_render_samples = 24
 
 scene.render.resolution_x = 1280
 scene.render.resolution_y = 720
@@ -146,17 +206,15 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.view_settings.view_transform = 'AgX' if 'AgX' in [i.identifier for i in scene.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Standard'
 
-# 7. Simple, Clean Hero Orbit (240 frames @ 24fps = 10.0s)
-# Keeps the entire cDock + desk edge comfortably inside the 16:9 frame at every angle.
-# Smoothly rotates from 0° -> -40° (left) -> +40° (right) -> 0° (seamless loop).
-TARGET_MM = Vector((0.0, 65.0, 42.0))
-ORBIT_DIST_MM = 1240.0
-ELEV_DEG = 21.0
+# 9. Simple, Clean ±40° Orbit (336 frames @ 24fps = 14.0s)
+# Includes full desk + visible legroom below keyboard + animated CAD cartridge insertion at 5.8s-8.2s!
+TARGET_MM = Vector((0.0, 65.0, 32.0))
+ORBIT_DIST_MM = 1280.0
+ELEV_DEG = 20.0
 MAX_AZ_DEG = 40.0
-CAM_LENS = 42.0
+CAM_LENS = 40.0
 
 def sample_orbit(t_norm):
-    # Smooth sine wave: 0 -> -40 deg (t=0.25) -> 0 (t=0.5) -> +40 deg (t=0.75) -> 0 (t=1.0)
     az_deg = -MAX_AZ_DEG * math.sin(2.0 * math.pi * t_norm)
     az = math.radians(az_deg)
     el = math.radians(ELEV_DEG)
@@ -166,9 +224,21 @@ def sample_orbit(t_norm):
     cam_z = TARGET_MM.z + ORBIT_DIST_MM * math.sin(el)
     return Vector((cam_x, cam_y, cam_z)), TARGET_MM, CAM_LENS
 
-TOTAL_FRAMES = 240
-# Test frames: 0=center(0°), 60=left(-40°), 180=right(+40°)
-frames_to_render = [0, 60, 180] if TEST_ONLY else list(range(TOTAL_FRAMES))
+def cad_insert_offset_y(t_norm):
+    # Starts pulled out (-62 mm) so viewer clearly sees the cartridge ready to plug in;
+    # Smoothly slides in between t=0.40 (5.6s) and t=0.58 (8.1s), then stays flush (0 mm)!
+    t_start, t_end = 0.40, 0.58
+    if t_norm <= t_start:
+        return -62.0
+    if t_norm >= t_end:
+        return 0.0
+    u = (t_norm - t_start) / (t_end - t_start)
+    # Ease-in-out cubic
+    u = u * u * (3.0 - 2.0 * u)
+    return -62.0 * (1.0 - u)
+
+TOTAL_FRAMES = 336  # 14.0s @ 24fps
+frames_to_render = [0, 84, 155, 252] if TEST_ONLY else list(range(TOTAL_FRAMES))
 
 for f in frames_to_render:
     t = f / float(TOTAL_FRAMES)
@@ -176,12 +246,15 @@ for f in frames_to_render:
     cam_obj.location = mm(*c_mm)
     target_empty.location = mm(*tg_mm)
     cam_data.lens = lens
-    # Gently spin holographic spacecraft 1 full revolution over 10 seconds (seamless loop!)
+    # Spin 3D vector wireframe spacecraft 1 full revolution over 14s
     holo_pivot.rotation_euler = Euler((0.0, 0.0, t * math.pi * 2.0), 'XYZ')
+    # Slide CAD cartridge smoothly into the front-left USB-A bay
+    cad_dy = cad_insert_offset_y(t)
+    cad_pivot.location = mm(-125.0, cad_dy, 26.0)
     scene.frame_set(f)
     scene.render.filepath = os.path.join(OUT_DIR, f"frame_{f:04d}.png")
     bpy.ops.render.render(write_still=True)
-    if f % 30 == 0 or TEST_ONLY:
-        print(f"Rendered frame {f:04d}/{TOTAL_FRAMES-1}")
+    if f % 40 == 0 or TEST_ONLY:
+        print(f"Rendered frame {f:04d}/{TOTAL_FRAMES-1} (cad_dy={cad_dy:.1f}mm)")
 
 print("DONE")

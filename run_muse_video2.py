@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Submit cdock_riscv_previs.mp4 to fal.ai meta/muse-video-2/video-to-video."""
+"""Submit 14s cdock_riscv_previs.mp4 (full desk + wireframe ship + CAD slide-in) to fal.ai Muse Video 2."""
 import json
-import os
 import sys
 import time
 from pathlib import Path
 import requests
 
 ENV_PATH = Path("/home/runvnc/terse/.env")
-OUT_MP4 = Path("/home/runvnc/cdock/cdock_riscv_muse2.mp4")
+OUT_MP4 = Path("/home/runvnc/cdock/cdock_riscv_muse2_v2.mp4")
 VIDEO_URL = "https://raw.githubusercontent.com/runvnc/cdock/main/cdock_riscv_previs.mp4"
 ENDPOINT = "https://queue.fal.run/meta/muse-video-2/video-to-video"
 
@@ -22,32 +21,46 @@ def load_fal_key() -> str:
 
 
 PROMPT = (
-    "Transform @Video1 into a photorealistic, tactile cassette-futurist hardware product demo film "
-    "shot in a clean dark architectural design studio with soft, crisp industrial-design lighting, "
-    "keeping the exact hardware geometry, matte spacecraft-white continuous molded shell, steel-blue and "
-    "teal accents, desk-edge clamp silhouette, and the exact smooth left-and-right rotating camera move of @Video1. "
-    "Give the physical hardware realistic materials: matte micro-textured molded off-white chassis, "
+    "Transform @Video1 into a photorealistic, tactile cassette-futurist hardware product showcase filmed "
+    "in a clean dark architectural design studio with soft, crisp industrial-design lighting. "
+    "CRITICAL GEOMETRY & DESK RULE: Keep the exact full-size studio desk, dark matte tabletop, four desk legs, "
+    "and open empty legroom space beneath the desk from @Video1—cDock is clamped directly onto the front edge "
+    "of this real desk, with its split ergonomic keyboard tray suspended cleanly in mid-air BELOW the desk surface "
+    "(do NOT place cDock on top of another table). Keep the exact smooth left-and-right camera rotation and the "
+    "exact animated motion of the front-left CAD USB cartridge sliding smoothly INTO its slot around 6 to 8 seconds "
+    "(with a crisp mechanical click as it seats flush). "
+    "Give the physical hardware realistic materials: matte micro-textured spacecraft-white molded chassis, "
     "anodized steel-blue trim, matte cool-grey and steel-blue sculpted mechanical keycaps with crisp legends, "
-    "a glossy steel-blue trackball, brushed rotary dial, dark slatted stereo speaker grilles, a closed right "
-    "USB-A cartridge dust flap, and crisp 3D-molded DEBUG and CAD cartridge labels and logos. "
-    "Render active content on all three displays: "
-    "(1) On the left curved OLED screen, show an animated retro-futurist space-game ship control screen drawn "
-    "STRICTLY in crisp glowing cyan and teal 2D vector graphics and sharp 2D vector monospace font—clean vector "
-    "radar rings, orbital trajectory arcs, thruster bars, attitude horizon lines, and vector telemetry readouts. "
-    "(2) Inside the center 8-inch Pepper's Ghost glass chamber, render the spinning spacecraft from @Video1 as a "
-    "luminous, razor-sharp glowing cyan 3D vector wireframe hologram floating optically in mid-air above the glowing base ring. "
-    "(3) On the right vertical e-paper screen, show a crisp high-contrast matte black-on-off-white technical manual page "
-    "about the spaceship, with a neat orthographic line-art spacecraft diagram at the top and clean printed specification text below. "
-    "Include a calm, clear, warm industrial-design narrator voiceover with subtle soft ambient synth tones and quiet tactile UI clicks. "
-    "As the narrator mentions each feature in turn, sleek minimalist white-and-teal cassette-futurist callout labels with thin leader lines "
-    "smoothly pop up pointing to each component and then fade out cleanly: "
-    "At 0-2s, narrator says: 'Meet cDock, a modular RISC-V desktop control deck.' Pop-up title: 'cDOCK // RISC-V 32'. "
-    "At 2-5s, narrator says: 'A curved vector OLED, an eight-inch Pepper's Ghost 3D hologram, and a vertical e-paper manual.' "
-    "Pop-up labels appear in turn: 'CURVED VECTOR OLED', '8-INCH PEPPER'S GHOST HUD', and 'E-PAPER MANUAL'. "
-    "At 5-7.5s, narrator says: 'Plug-in USB-C debug and flash cartridges, front USB-A CAD cartridges, and stereo speakers.' "
-    "Pop-up labels appear in turn: 'USB-C DEBUG / FLASH', 'USB-A CAD CARTRIDGE', and 'STEREO SPEAKERS'. "
-    "At 7.5-10s, narrator says: 'Below the desk: a split ergonomic keyboard, trackball, dial, and 3D haptic pen.' "
-    "Pop-up labels appear in turn: 'SPLIT ERGO KEYBOARD', 'TRACKBALL + DIAL', and '3D HAPTIC PEN'."
+    "glossy deep-blue trackball, brushed rotary dial, dark slatted stereo speaker grilles, closed right USB-A dust flap, "
+    "and crisp 3D-molded DEBUG and CAD cartridge labels and logos. "
+    "RENDER DETAILED ACTIVE CONTENT ON ALL THREE DISPLAYS: "
+    "(1) Left curved 7.8-inch OLED display (1920 by 1440): Render an animated retro-futurist space-game cockpit control "
+    "screen drawn STRICTLY in razor-sharp glowing cyan and teal 2D vector graphics and crisp 2D vector monospace font on a "
+    "deep pitch-black screen—including a circular vector radar scope with target blips, a central pitch-and-roll attitude ladder, "
+    "left vertical vector bar graphs for SHIELD, THRUST, and REACTOR, orbital trajectory arcs, and sharp vector telemetry readouts "
+    "('VEL 1240', 'ALT 480', 'SHD 98%'). Zero bitmap art, purely crisp 2D vector lines and vector font. "
+    "(2) Center 8-inch Pepper's Ghost 3D hologram chamber (1920 by 1440 with twin brow IR head-tracking sensors above it): "
+    "Render the spinning spacecraft from @Video1 STRICTLY as razor-sharp, ultra-crisp thin glowing cyan 3D vector wireframe lines "
+    "floating optically inside a pure pitch-black glass chamber above the glowing ring—NO fog, NO haze, NO volumetric smoke, "
+    "NO cloudy glow—pure crisp Vectrex/oscilloscope-style 3D vector wireframe lines that stay sharp as the ship rotates. "
+    "(3) Right vertical 7-inch e-paper display (1680 by 1264): Render a crisp, high-contrast matte black-ink-on-warm-off-white "
+    "technical flight manual page for the spacecraft, titled 'ORBITAL SURVEY CRAFT // MK-IV', with a clean black-ink orthographic "
+    "line-art blueprint of the spacecraft at the top, a two-column technical specification table ('MASS 42.8T', 'THRUST 840 KN', "
+    "'DELTA-V 6.4 KM/S', 'SENSORS IR/LIDAR'), and neat printed paragraphs below, looking authentically like non-glowing matte e-ink paper. "
+    "VOICEOVER & TIMED POP-UP CALLOUT LABELS: "
+    "Include a calm, crystal-clear, unhurried studio narrator voice speaking every word cleanly and distinctly, accompanied by subtle "
+    "minimalist ambient synth tones and a crisp mechanical click when the CAD cartridge plugs in. "
+    "As the narrator mentions each feature in turn, sleek minimalist white-and-teal cassette-futurist callout badges with thin leader "
+    "lines smoothly pop up pointing to that exact component, stay legible for 2 seconds, then fade cleanly out: "
+    "- From 0.0s to 2.5s, narrator says: 'Meet C-Dock: a modular desktop console clamped right to the edge of your desk.' "
+    "Pop-up title at top: 'cDOCK // MODULAR DESKTOP CONSOLE'. "
+    "- From 2.5s to 6.0s, narrator says: 'A curved nineteen-twenty by fourteen-forty vector OLED, an eight-inch head-tracked Pepper's Ghost 3D hologram, and a sixteen-eighty by twelve-sixty-four e-paper manual.' "
+    "Pop-up labels appear in turn pointing to each screen: '7.8\" VECTOR OLED · 1920×1440', '8\" HEAD-TRACKED PEPPER'S GHOST · 1920×1440', and '7\" E-PAPER · 1680×1264'. "
+    "- From 6.0s to 10.0s (as the front-left CAD cartridge slides smoothly into the console with a crisp click), narrator says: "
+    "'Plug in USB cartridges, like this CAD module, plus top debug and flash slots, and built-in stereo speakers.' "
+    "Pop-up labels appear in turn: 'PLUG-IN USB CARTRIDGES', 'DEBUG & FLASH BAYS', and 'STEREO SPEAKERS'. "
+    "- From 10.0s to 14.0s, narrator says: 'Suspended cleanly below the desk: a split ergonomic keyboard, trackpad, trackball, rotary dial, and 3D haptic pen.' "
+    "Pop-up labels appear in turn: 'SPLIT ERGO KEYBOARD', 'TRACKBALL & DIAL', and '3D HAPTIC PEN'."
 )
 
 
@@ -60,11 +73,11 @@ def main():
     payload = {
         "prompt": PROMPT,
         "video_urls": [VIDEO_URL],
-        "duration": 10,
+        "duration": 14,
         "resolution": "720p",
         "aspect_ratio": "16:9",
     }
-    print(f"Submitting to {ENDPOINT} ...", flush=True)
+    print(f"Submitting 14s v2 job to {ENDPOINT} ...", flush=True)
     r = requests.post(ENDPOINT, headers=headers, json=payload, timeout=60)
     if r.status_code >= 400:
         print(f"ERROR {r.status_code}: {r.text}", flush=True)
@@ -103,7 +116,6 @@ def main():
     res = rr.json()
     print("Result JSON:", json.dumps(res, indent=2), flush=True)
 
-    # Extract video URL from response
     out_url = None
     if isinstance(res.get("video"), dict):
         out_url = res["video"].get("url")
