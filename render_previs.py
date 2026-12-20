@@ -118,6 +118,13 @@ for ho in holo_objs:
         ho.data.materials.clear()
         ho.data.materials.append(wire_mat)
 
+# Make 3D haptic pen clearly distinct from white deck (satin titanium-grey body + bright teal collar)
+pen_body_mat = make_mat("PenTitanium", (0.48, 0.54, 0.62), roughness=0.28, metallic=0.35)
+for po in meshes:
+    if po.name.lower() in ("haptic_pen", "pen_fins"):
+        po.data.materials.clear()
+        po.data.materials.append(pen_body_mat)
+
 # Make Pepper's Ghost glass ultra-clean subtle tint & keep chamber interior pitch black
 for mat in bpy.data.materials:
     if not mat.node_tree:
