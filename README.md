@@ -6,15 +6,18 @@ A modular, cassette-futurist desktop I/O console / control deck combining:
 - **3-tier modular cartridge system:** 2× hot-swap USB4 (guided floating USB-C + cam-lever latch), 2× compact Direct M.2, and 1× vertical direct-mount PCIe 5.0
 - **Triple display array:** Flush gently-curved shallow-CRT OLED (left), ceiling-mounted Pepper's Ghost 3D parallax hologram chamber with brow head-tracking (center), and flush gently-curved shallow-CRT e-paper display (right)
 
-![cdock v14 isometric render with column-staggered Sofle/Lily58 QWERTY keyboard](cdock_helm_v14_iso.png)
+![cdock RISC-V 32 variant isometric render with DEBUG and CAD cartridges and stereo speakers](cdock_riscv_v1_iso.png)
 
-## Design Document & BOM
-- [DESIGN.md](DESIGN.md) — Full architecture, dimensions, optical layout, clamping mechanism, haptic controllers, and open design questions.
+## Design Documents & BOM
+- [DESIGN.md](DESIGN.md) — PC variant architecture (PCIe 5.0 / M.2 / USB4), dimensions, optical layout, clamping mechanism, haptic controllers, and open design questions.
+- [DESIGN_RISCV.md](DESIGN_RISCV.md) — Alternative **RISC-V 32 / Waveshare ESP32-P4-WIFI6-DEV-KIT** variant: native GPIO/I2C/SPI input bus allocation, 2× USB-C (`DEBUG` passthrough + `FLASH`) & 2× USB-A (`CAD` example) cartridges, and integrated stereo speakers.
 - [BOM.md](BOM.md) — Preliminary Bill of Materials and cost breakdown (displays, electronics, inputs, and hybrid SLA/Nylon/steel enclosure).
 
 ## CAD Models (`Sculta`)
 Models are written in [Sculta-Pipe](https://github.com/wrong-nebula/sculta) (`.sculta`) and exported to `.glb` + 4-view / isometric `.png` renders:
-- **`cdock_helm_v14.sculta`** — Latest full-scale build: authentic column-staggered Sofle/Lily58 split ergonomic QWERTY layout + fanned 1.5u thumb arcs with all 54 keycap legends, curved edge-wrapping elbow pad, typing-pose human mannequin, and hovering 3D component callouts
+- **`cdock_riscv_v1.sculta`** — **RISC-V 32 (ESP32-P4) variant:** replaces PCIe/M.2 with 2× USB-C cartridge slots (`DEBUG` passthrough cartridge with spine text/node emblem + front USB-C port, `FLASH` bay), 2× USB-A cartridge slots (`CAD` cartridge with spine text/hex emblem + open right bay), and integrated left/right stereo speakers
+- **`cdock_helm_v15.sculta`** — **Latest PC variant:** adds matching Braun-style integrated left/right stereo speakers (`X = ±222 mm`) to the full PCIe 5.0 / M.2 / USB4 build
+- **`cdock_helm_v14.sculta`** — Earlier full-scale PC build with authentic column-staggered Sofle/Lily58 split ergonomic QWERTY layout + fanned 1.5u thumb arcs with all 54 keycap legends, curved edge-wrapping elbow pad, typing-pose human mannequin, and hovering 3D component callouts
 - **`cdock_helm_v13.sculta`** — Earlier ortholinear-grid keycap legend build
 - **`cdock_helm_v12.sculta`** — Earlier annotated build with curved CRT OLED and hovering 3D labels
 - **`cdock_helm_v11.sculta`** — Clean unlabeled ergonomic refinement (deeper tucked-under keyboard, front-deck cartridges, right-side 3D pen forearm rest)
