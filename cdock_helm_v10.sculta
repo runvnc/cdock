@@ -1,0 +1,314 @@
+# cdock — v10: Full-Scale Ergonomic Architecture Study (with 1:1 Medium Human Mannequin)
+# - 1:1 medium-sized seated human with medium hands (translucent ghost-grey) for scale verification
+# - Displays ~1.5x larger, moved BACK from desk edge (front area = Mini-ITX / CPU compute deck!)
+# - Right E-Paper vertically oriented (portrait ~116x174mm); Left OLED landscape (~174x104mm); Center Hologram (~154x114mm)
+# - Reduced dead space / slimmer rear shallow-CRT enclosure while preserving curved spacecraft silhouette
+# - Real-scale PC QWERTY split ergo keyboard (18mm pitch) + Right-side Trackball + Rotary Dial above it
+# - Slimmed-down 3D haptic pen (14.5mm belly) docked on the sloped front compute deck
+# Z=0 is top of desk; Y=0 is front edge of desk (Y>0 on desk, Y<0 cantilevered front)
+units("mm")
+
+# --- Reference Desk Slab (deeper desk so rear-set display hood & front compute deck read clearly) ---
+desk_ref = box(760, 360, 26)
+  | move(0, 182, -13)
+  | mat("desk", color=(0.24, 0.27, 0.30), roughness=0.75)
+
+# --- High-Graduation 2D Side Profile (Front Compute Deck + Rear-Set Tight Shallow-CRT Hood) ---
+# Front desktop deck (Y = -24..140, Z = 0..66) houses the 170x170mm Mini-ITX motherboard underneath!
+# Display hood sits back at Y = 138..252 (tight, less empty rear enclosure, better viewing distance!)
+base_prof = [
+  (-134, -86),
+  (-133, -78),
+  (-126, -71),
+  (-114, -68),
+  (-38,  -66),
+  (-24,  -62),
+  (-20,  -48),
+  (-24,  -26),   # solid continuous waterfall bridge hiding desk front edge
+  (-26,   -4),
+  (-22,   24),
+  (-14,   48),   # sloped front USB4 fascia
+  (4,     60),   # smooth transition onto front motherboard/compute deck
+  (64,    66),   # gentle crowned compute deck (Mini-ITX underneath!)
+  (124,   72),
+  (138,   88),   # gradual planar sweep up into rear-set CRT display face
+  (136,  148),
+  (138,  228),   # display fascia height (accommodates 1.5x vertical e-paper!)
+  (144,  250),
+  (156,  264),   # rounded CRT brow
+  (178,  270),   # crowned roof peak (NO flat horizontal top!)
+  (204,  266),
+  (226,  252),   # tight shallow-CRT rear taper (reduced empty enclosure!)
+  (242,  226),
+  (252,  188),
+  (256,  138),
+  (254,   76),
+  (248,   28),
+  (238,    4),
+  (222,   -4),
+  (120,  -44),   # smooth underbelly housing hidden interior-bottom clamps
+  (44,   -92),
+  (10,  -100),
+  (-96, -101),
+  (-116, -99),
+  (-128, -93)
+]
+
+def slice_pts(sy, sz, dy, dz) = [(80 + (y - 80) * sy + dy, 58 + (z - 58) * sz + dz) for (y, z) in base_prof]
+
+# 15-slice smooth cosine-tapered loft across X = -288..+288 (~576mm wide)
+_hull_loft = loft([
+  (-288, slice_pts(0.84, 0.80, -2, -8)),
+  (-284, slice_pts(0.89, 0.86, -1, -5)),
+  (-278, slice_pts(0.93, 0.91,  0, -3)),
+  (-268, slice_pts(0.96, 0.95,  0, -1)),
+  (-252, slice_pts(0.98, 0.98,  0,  0)),
+  (-228, slice_pts(0.992,0.994, 0,  1)),
+  (-180, slice_pts(0.998,1.004, 0,  2)),
+  (   0, slice_pts(1.00, 1.012, 0,  3)),
+  ( 180, slice_pts(0.998,1.004, 0,  2)),
+  ( 228, slice_pts(0.992,0.994, 0,  1)),
+  ( 252, slice_pts(0.98, 0.98,  0,  0)),
+  ( 268, slice_pts(0.96, 0.95,  0, -1)),
+  ( 278, slice_pts(0.93, 0.91,  0, -3)),
+  ( 284, slice_pts(0.89, 0.86, -1, -5)),
+  ( 288, slice_pts(0.84, 0.80, -2, -8))
+])
+  | rot(90, 0, 90)
+  | smooth(angle=65)
+
+# Integrated sculpted white ergonomic keyboard mounds (real-scale QWERTY), center touchpad bridge,
+# AND right-side sculpted trackball + rotary dial wing — all flowing out of the continuous white hull!
+_kb_mound_l   = box(122, 102, 32) | bevel("all", 13, segs=5) | rot(0, -15, -10) | move(-116, -64, -72)
+_kb_mound_r   = box(122, 102, 32) | bevel("all", 13, segs=5) | rot(0,  15,  10) | move(  68, -64, -72)
+_pad_bridge   = box(72,  102, 32) | bevel("all", 13, segs=5) | move(-24, -64, -74)
+_track_mound  = box(86,  112, 34) | bevel("all", 14, segs=5) | move(186, -64, -72)
+
+monolith = _hull_loft
+  # Cut exact desk-edge slot behind the continuous white waterfall wall
+  | cut(box(780, 360, 28), at=(0, 182, -14))
+  # Carve smooth ergonomic lower alcove extending partly under desk
+  | cut(box(484, 148, 56) | bevel("all", 16, segs=5), at=(0, -52, -52))
+  # Merge tented QWERTY mounds, touchpad bridge & right trackball/dial wing right into white hull
+  | add(_kb_mound_l)
+  | add(_kb_mound_r)
+  | add(_pad_bridge)
+  | add(_track_mound)
+  # Flush central glass trackpad pocket
+  | cut(box(48, 58, 6) | bevel("all", 2.2, segs=3), at=(-24, -64, -58))
+  # Concave trackball cup on right ergonomic wing
+  | cut(sphere(19.5, segs=32, rings=16), at=(186, -84, -50))
+  # Carve ONLY the 1.5x center Pepper's Ghost hologram optical cavity
+  | cut(box(150, 88, 110) | bevel("all", 18, segs=5), at=(0, 178, 166))
+  # Carve 2x flush USB4 cartridge slots into the front compute-deck fascia
+  | cut(box(100, 34, 20) | bevel("all", 5, segs=4), at=(-145, -12, 26))
+  | cut(box(100, 34, 20) | bevel("all", 5, segs=4), at=( 145, -12, 26))
+  # Carve sleek horizontal magnetic trough for slim 3D haptic pen on the sloped compute deck
+  | cut(cyl(8.2, 108, segs=32, axis=x), at=(0, 62, 66))
+  # Carve integrated rear-spine cartridge bays (1x Vertical PCIe 5.0 + 2x M.2) behind compute/display spine
+  | cut(box(122, 24, 34) | bevel("all", 5, segs=4), at=(0, 232, 224))
+  | cut(box(24, 48, 26) | bevel("all", 4, segs=3), at=(118, 234, 208))
+  | cut(box(24, 48, 26) | bevel("all", 4, segs=3), at=(150, 230, 204))
+  # Carve 2 flush bottom-access clamp adjustment ports on the interior underbelly
+  | cut(cyl(18, 28), at=(-155, 62, -90))
+  | cut(cyl(18, 28), at=( 155, 62, -90))
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+# --- Hidden Interior-Bottom Clamping Mechanism ---
+clamp_jaw_l = box(46, 68, 10) | bevel("all", 3, segs=3) | move(-155, 68, -33) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_jaw_r = box(46, 68, 10) | bevel("all", 3, segs=3) | move( 155, 68, -33) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.4, roughness=0.35)
+clamp_screw_l = cyl(4.5, 56) | move(-155, 62, -60) | mat("steel_metal", color=(0.65, 0.68, 0.72), metallic=0.8, roughness=0.25)
+clamp_screw_r = cyl(4.5, 56) | move( 155, 62, -60) | mat("steel_metal", color=(0.65, 0.68, 0.72), metallic=0.8, roughness=0.25)
+clamp_dial_l  = cyl(14, 10)  | move(-155, 62, -88) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+clamp_dial_r  = cyl(14, 10)  | move( 155, 62, -88) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+
+# --- Flush Center Glass Touchpad ---
+touchpad = box(44, 54, 3.5) | bevel("all", 1.5, segs=3) | move(-24, -64, -59) | mat("pad_blue", color=(0.24, 0.36, 0.48), roughness=0.14)
+
+# --- Right-Side Integrated Trackball + Rotary Dial Above It ---
+trackball = sphere(17.0, segs=36, rings=20)
+  | move(186, -84, -49)
+  | mat("trackball", color=(0.24, 0.40, 0.56), metallic=0.25, roughness=0.08)
+
+trackball_ring = torus(19.0, 1.5, segs=40, rings=14)
+  | move(186, -84, -54)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+
+right_dial = cyl(13.0, 10.0, segs=48)
+  | bevel("top_rim", 2.0, segs=3)
+  | move(186, -34, -50)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.25, roughness=0.30)
+
+right_dial_pip = cyl(2.0, 1.5, segs=20)
+  | move(186, -26, -44.8)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.25)
+
+# --- Real-Scale PC QWERTY Split Ergo-Mech Keyboard (18mm pitch, 4x6 + 3 thumb keys per half) ---
+def keycap(kx, ky) = box(14.8, 14.8, 6.2) | bevel("top_rim", 2.0, segs=3) | move(kx, ky, 3.1)
+
+# Left Half (Numbers/Q-T/A-G/Z-B in light grey; Tab/Ctrl/Shift/Esc + outer thumb in steel blue; primary thumb in teal)
+keys_l_grey = keycap(-27.0, -18.0)
+  | array(5, (18.0, 0, 0))
+  | array(4, (0, 18.0, 0))
+  | rot(0, -15, -10)
+  | move(-116, -64, -55)
+  | mat("key_grey", color=(0.80, 0.82, 0.84), roughness=0.42)
+
+keys_l_blue = keycap(-45.0, -18.0)
+  | array(4, (0, 18.0, 0))
+  | add(keycap(12, -37))
+  | add(keycap(31, -40))
+  | rot(0, -15, -10)
+  | move(-116, -64, -55)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+
+keys_l_teal = keycap(50, -43)
+  | rot(0, -15, -10)
+  | move(-116, -64, -55)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.32)
+
+# Right Half (Numbers/Y-P/H-;/N-/ in light grey; Bksp/Enter/Shift + outer thumb in steel blue; Space thumb in teal)
+keys_r_grey = keycap(-45.0, -18.0)
+  | array(5, (18.0, 0, 0))
+  | array(4, (0, 18.0, 0))
+  | rot(0, 15, 10)
+  | move(68, -64, -55)
+  | mat("key_grey", color=(0.80, 0.82, 0.84), roughness=0.42)
+
+keys_r_blue = keycap(45.0, -18.0)
+  | array(4, (0, 18.0, 0))
+  | add(keycap(-12, -37))
+  | add(keycap(-31, -40))
+  | rot(0, 15, 10)
+  | move(68, -64, -55)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+
+keys_r_teal = keycap(-50, -43)
+  | rot(0, 15, 10)
+  | move(68, -64, -55)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.32)
+
+# --- Integrated 3-Tier Cartridges ---
+usb4_l = box(94, 96, 17) | bevel("all", 4.5, segs=4) | move(-145, 28, 26) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+usb4_r = box(94, 96, 17) | bevel("all", 4.5, segs=4) | move( 145, 28, 26) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+latch_l = box(52, 5, 5.5) | bevel("all", 2, segs=3) | move(-145, -21, 23) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.34)
+latch_r = box(52, 5, 5.5) | bevel("all", 2, segs=3) | move( 145, -21, 23) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.34)
+
+pcie5_cart = box(116, 20, 62) | bevel("all", 5, segs=4) | move(0, 232, 236) | mat("white_cart", color=(0.90, 0.91, 0.90), roughness=0.38)
+pcie5_stripe = box(92, 22, 5) | bevel("all", 2, segs=3) | move(0, 232, 256) | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.34)
+
+m2_1 = box(20, 46, 30) | bevel("all", 4, segs=4) | rot(-25, 0, 0) | move(118, 234, 218) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.35, roughness=0.35)
+m2_2 = box(20, 46, 30) | bevel("all", 4, segs=4) | rot(-25, 0, 0) | move(150, 230, 214) | mat("steel_blue", color=(0.34, 0.48, 0.62), metallic=0.35, roughness=0.35)
+
+# --- Slimmed-Down 3D Haptic Pen Docked on the Sloped Front Compute Deck ---
+_slim_prof = [
+  (0.0, 0.0), (2.4, 1.5), (3.8, 6.0), (5.0, 16.0), (5.6, 28.0),
+  (6.2, 42.0), (7.0, 58.0), (7.25, 74.0), (7.0, 90.0),
+  (6.2, 102.0), (4.4, 108.0), (0.0, 110.0)
+]
+
+haptic_pen = revolve(_slim_prof, segs=40)
+  | move(0, 0, -55)
+  | rot(0, 90, 0)
+  | rot(-20, 0, 0)
+  | move(0, 62, 70)
+  | smooth(angle=55)
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.32)
+
+pen_nib = cone(1.0, 3.2, 6.5, segs=28)
+  | move(0, 0, -57)
+  | rot(0, 90, 0)
+  | rot(-20, 0, 0)
+  | move(0, 62, 70)
+  | mat("steel_blue", color=(0.30, 0.43, 0.56), metallic=0.35, roughness=0.32)
+
+pen_collar = torus(7.1, 0.6, segs=36, rings=12)
+  | move(0, 0, 3)
+  | rot(0, 90, 0)
+  | rot(-20, 0, 0)
+  | move(0, 62, 70)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+pen_fins = (box(3.6, 15.0, 20.0) | bevel("all", 1.5, segs=3) | rot(-18, 0, 0) | move(0, 11.5, 41)
+  | add(box(13.0, 3.4, 14.0) | bevel("all", 1.3, segs=3) | rot(0, -14, 0) | move(-10.5, 2.5, 39))
+  | add(box(9.5, 3.4, 11.5)  | bevel("all", 1.3, segs=3) | rot(0,  18, 0) | move(  8.8,-2.0, 36)))
+  | rot(0, 90, 0)
+  | rot(-20, 0, 0)
+  | move(0, 62, 70)
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+# Subtle front compute deck status bar
+led_bar = box(34, 3.5, 3.5) | bevel("all", 1.3, segs=3) | move(0, -19, 32) | mat("teal_glow", color=(0.14, 0.78, 0.76), emissive=(0.12, 0.72, 0.72), roughness=0.2)
+
+# --- 1.5x Larger Rear-Set Displays (Tight Slim Shallow-CRT Bezels, Vertical Portrait E-Paper!) ---
+def make_crt_glass(w, h) = box(w, 8, h) | bevel("all", 3.2, segs=4) | smooth(angle=55)
+
+# Left: 1.5x Landscape OLED (~174x104mm, slim bezel)
+oled_bezel = box(186, 12, 116)
+  | bevel("all", 4.5, segs=4)
+  | move(-180, 138, 160)
+  | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.34)
+
+oled_screen = make_crt_glass(174, 104)
+  | move(-180, 133, 160)
+  | mat("oled", color=(0.06, 0.11, 0.16), roughness=0.08, emissive=(0.03, 0.14, 0.20))
+
+# Right: 1.5x VERTICALLY ORIENTED Portrait E-Paper (~116mm W x 174mm H, slim bezel)
+epaper_bezel = box(128, 12, 186)
+  | bevel("all", 4.5, segs=4)
+  | move(178, 138, 174)
+  | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.34)
+
+epaper_screen = make_crt_glass(116, 174)
+  | move(178, 133, 174)
+  | mat("epaper", color=(0.89, 0.90, 0.88), roughness=0.72)
+
+# Center: 1.5x Ceiling-Mounted Pepper's Ghost 3D Hologram Chamber (~150x110mm window)
+holo_back = box(142, 4, 102) | move(0, 218, 166) | mat("holo_black", color=(0.03, 0.04, 0.05), roughness=0.95)
+holo_floor = box(142, 82, 3) | move(0, 178, 114) | mat("holo_black", color=(0.03, 0.04, 0.05), roughness=0.95)
+ceiling_oled = box(132, 62, 3) | rot(-10, 0, 0) | move(0, 178, 216) | mat("ceiling_src", color=(0.06, 0.20, 0.24), emissive=(0.05, 0.35, 0.38), roughness=0.15)
+peppers_glass = box(138, 1.5, 110) | rot(-40, 0, 0) | move(0, 178, 166) | mat("beamsplitter", color=(0.55, 0.86, 0.90), alpha=0.20, roughness=0.04)
+holo_pad = cyl(26, 4) | move(0, 196, 117) | mat("steel_blue", color=(0.20, 0.30, 0.40), roughness=0.4)
+holo_ring = torus(20, 2.2) | move(0, 196, 120) | mat("teal_glow", color=(0.14, 0.84, 0.82), emissive=(0.14, 0.78, 0.76), roughness=0.15)
+holo_core = icosphere(17, subdiv=1) | move(0, 186, 166) | mat("holo_proj", color=(0.20, 0.92, 0.90), emissive=(0.18, 0.85, 0.85), alpha=0.52, roughness=0.1)
+holo_orbit = torus(28, 1.6) | rot(62, 18, 0) | move(0, 186, 166) | mat("holo_orbit", color=(0.45, 0.78, 0.95), emissive=(0.25, 0.60, 0.85), alpha=0.62, roughness=0.1)
+
+# Brow head-tracking & optical pen-tracking stereo camera bar
+tracker_bar = box(72, 7, 8) | bevel("all", 2.8, segs=4) | move(0, 144, 232) | mat("steel_blue", color=(0.30, 0.43, 0.56), roughness=0.32)
+tracker_l = cyl(3.0, 4, axis=y) | move(-20, 140, 232) | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+tracker_r = cyl(3.0, 4, axis=y) | move( 20, 140, 232) | mat("sensor", color=(0.04, 0.06, 0.08), roughness=0.1)
+
+# --- 1:1 Medium-Sized Seated Human Scale Mannequin (50th-percentile adult, medium hands) ---
+# Translucent ghost-grey so you immediately read true physical scale without hiding the console
+_h_torso = box(330, 175, 420) | bevel("all", 62, segs=5) | move(0, -370, 55)
+_h_neck  = cyl(52, 95, segs=24) | move(0, -355, 290)
+_h_head  = sphere(92, segs=28, rings=16) | scale(0.84, 1.06, 1.22) | move(0, -335, 415)
+
+# Upper arms & forearms reaching naturally down to the dropped ergonomic QWERTY keyboard
+_h_uarm_l = tube([(-195, -365, 215), (-225, -285, -30)], r=40)
+_h_uarm_r = tube([( 195, -365, 215), ( 225, -285, -30)], r=40)
+_h_farm_l = tube([(-225, -285, -30), (-150, -145, -40)], r=31)
+_h_farm_r = tube([( 225, -285, -30), ( 115, -145, -40)], r=31)
+
+# Medium-sized hands (~82mm palm width x ~175mm total length) hovering right over QWERTY home rows!
+def make_hand(side) = (box(78, 86, 20) | bevel("all", 8, segs=3)
+  | add(cyl(7.5, 68, axis=y) | move(-28 * side, 72, 0))
+  | add(cyl(8.0, 76, axis=y) | move( -9 * side, 76, 0))
+  | add(cyl(7.5, 72, axis=y) | move( 10 * side, 74, 0))
+  | add(cyl(6.8, 56, axis=y) | move( 28 * side, 64, 0))
+  | add(cyl(8.5, 52, axis=y) | rot(0, 0, -34 * side) | move(-44 * side, 18, -4)))
+
+_h_hand_l = make_hand(-1) | rot(0, -15, -12) | move(-124, -108, -28)
+_h_hand_r = make_hand( 1) | rot(0,  15,  12) | move(  76, -108, -28)
+
+human_scale = _h_torso
+  | add(_h_neck)
+  | add(_h_head)
+  | add(_h_uarm_l)
+  | add(_h_uarm_r)
+  | add(_h_farm_l)
+  | add(_h_farm_r)
+  | add(_h_hand_l)
+  | add(_h_hand_r)
+  | smooth(angle=55)
+  | mat("human_ghost", color=(0.55, 0.60, 0.66), alpha=0.38, roughness=0.65)

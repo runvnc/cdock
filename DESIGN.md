@@ -50,13 +50,13 @@ Can function either as a **docking chassis** for user-supplied peripherals or a 
 
 Both display options preserve **extra dock/bezel depth** around each screen to emulate a **shallow retro CRT** feel while hiding driver boards and cabling. The **preferred direction (`v6` Monolithic Helm)** integrates all three displays and the rear cartridge spine into a single continuous white lofted fuselage:
 
-- **Left — Flush Gently-Curved CRT Small OLED:** Flush/proud rounded CRT bezel right on the front hull with subtle convex CRT curvature (like a late-90s Sony Trinitron / 1980s Braun CRT—not deeply recessed).
-- **Center — Ceiling-Mounted Pepper's Ghost 3D Parallax Hologram Bay:**
+- **Left — 1.5× Flush Gently-Curved CRT Small OLED (`~174 × 104 mm`):** Slim steel-blue CRT bezel right on the rear-set display hood with subtle convex CRT curvature and minimal dead space.
+- **Center — 1.5× Ceiling-Mounted Pepper's Ghost 3D Parallax Hologram Bay (`~150 × 110 mm` window):**
   - **Ceiling OLED emitter:** Mounted recessed in the **top ceiling** of the bay pointing downward (so the user's natural seated downward gaze never sees the source screen directly, avoiding the "teleprompter" look).
-  - **Beam-splitter optics:** Thin (`1–2 mm`) **first-surface 50/50 or 30/70 anti-reflective beam-splitter glass** angled ~38°–45° (top-forward / bottom-back, naturally blocking overhead room glare), with glass edges hidden inside dark grooves.
+  - **Beam-splitter optics:** Thin (`1–2 mm`) **first-surface 50/50 or 30/70 anti-reflective beam-splitter glass** angled ~40° (top-forward / bottom-back, naturally blocking overhead room glare), with glass edges hidden inside dark grooves.
   - **Pitch-black flocked cavity + physical emitter ring:** Matte-black flocked/velvet interior with a subtle physical emitter ring behind the glass so the glowing hologram floats directly over it.
-  - **Head-tracking parallax:** Dual compact sensors in the curved brow track eye/head position to shift the mirrored 3D render in real time.
-- **Right — Flush Gently-Curved CRT E-Paper Display:** Matching non-recessed rounded shallow-CRT housing with subtle faceplate curvature.
+  - **Head-tracking & pen-tracking stereo bar:** Dual compact sensors in the curved brow track both eye/head position and the 3D haptic stylus.
+- **Right — 1.5× Vertically Oriented Portrait CRT E-Paper Display (`~116 × 174 mm`):** Portrait-oriented persistent display for docs, code, and notes with a slim steel-blue CRT bezel and subtle faceplate curvature.
 
 ### 3-Finger Haptic "Space Capsule" Controller (`haptic_capsule`) & Front-Panel Dock
 - **Purpose:** Precision 6-DOF spatial manipulation of the central Pepper's Ghost 3D hologram display with crisp tactile feedback (detents, snaps, boundaries).
@@ -67,23 +67,23 @@ Both display options preserve **extra dock/bezel depth** around each screen to e
   - **Haptics & power:** **10 mm LRA + TI DRV2605L** coupled directly into the grip waist + `100–150 mAh` LiPo.
 - **Front-panel magnetic storage & charging cradle (`cdock_helm_v8`):** Recessed circular magnetic bay centered on `cdock`'s sloped front instrument panel (directly below the hologram bay, between the two USB4 cartridge slots) with flush pogo-pin charging contacts—pinch straight off to use, snap back in to store & recharge.
 
-### Alternative: Fat 3D Haptic Stylus / Aerospace Wand (`haptic_pen` & `cdock_helm_v9`)
-- **Form factor (`~118 mm long × 22 mm max belly dia`):** Tapered nose nib + 3-finger grip scallops + flush steel-blue thumb pressure button, swelling fatter in the middle-rear barrel to easily accommodate the BLE/IMU board, 10 mm LRA, and a larger cylindrical LiPo battery.
-- **3-Axis Asymmetric IR Orientation Appendage:** Swept dorsal fin + asymmetric left/right lateral winglets on the rear tail carrying **6 non-coplanar passive IR tracking dots** behind the user's hand—eliminating roll ambiguity around the stylus axis so `cdock`'s brow cameras resolve full 6-DOF pose (pitch, yaw, roll, and XYZ).
-- **Front-panel horizontal magnetic cradle (`cdock_helm_v9`):** Sculpted horizontal magnetic trough with steel-blue trim centered directly beneath the Pepper's Ghost hologram bay for instant grab-and-dock storage and pogo-pin charging.
+### Alternative: Slimmed-Down 3D Haptic Stylus (`haptic_pen_slim` & `cdock_helm_v10`)
+- **Form factor (`~110 mm long × 14.5 mm max belly dia`):** Slimmed down as much as possible while still housing a slim cylindrical LiPo, BLE/IMU flex board, and 8 mm LRA—with tapered steel-blue nib, 3-finger grip scallops, thumb pressure button, and gold pogo-pin charging contacts.
+- **3-Axis Asymmetric IR Orientation Appendage:** Low-profile swept dorsal fin + asymmetric left/right lateral winglets on the rear tail carrying **6 non-coplanar passive IR tracking dots** behind the user's hand—eliminating roll ambiguity so `cdock`'s brow cameras resolve full 6-DOF pose.
+- **Front compute-deck magnetic cradle (`cdock_helm_v10`):** Horizontal magnetic trough centered right on the sloped front motherboard/compute deck for effortless grab-and-dock storage and charging.
 
 *(Alternative explored in `cdock_articulated`: jointed/articulated top-mounted display stalks for independent screen positioning.)*
 
 ---
 
-## 4. Overall Blockout Dimensions (`v6` Monolithic Helm)
+## 4. Overall Blockout Dimensions (`v10` Full-Scale Ergonomic Study)
 
 | Zone | Width (X) | Depth (Y) | Height / Drop (Z) | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Continuous Lofted Hull** | `~476 mm` | `~308 mm` total | `180 mm` peak / `-102 mm` belly | All-white monolithic shell; no flat vertical sides or horizontal top; smooth tumblehome & crowned arch |
-| **Waterfall Desk-Edge Bridge** | full width | wraps solidly in front of `Y=0` | connects upper & lower seamlessly | Desk front edge completely concealed; hidden steel-blue/teal clamps underneath desk (`18–40 mm` fit) |
-| **Dropped Ergo Keyboard Bay** | `~370 mm` alcove | tucked **partly under desk** | `~90 mm` below desk surface | Closer split halves (`X = ±96 mm`, `+15°` inner-edge tenting), white + steel blue & teal keys, flush center touchpad |
-| **Integrated Cartridge Bays** | — | — | — | **2× USB4** (front sloped fascia, teal cam latches), **2× M.2** & **1× Vertical PCIe 5.0** integrated tightly into sloped rear display spine |
+| **Continuous Lofted Hull** | `~576 mm` | `~390 mm` total | `270 mm` peak / `-101 mm` belly | All-white monolithic shell; rear-set tight CRT hood + front desktop compute deck; 1:1 verified with seated human mannequin |
+| **Front Compute / Motherboard Deck** | `~560 mm` | `Y = 0..140 mm` | `0..66 mm` above desk | Houses `170 × 170 mm` Mini-ITX motherboard / CPUs underneath; hosts 2× front USB4 slots + slim 3D haptic pen cradle |
+| **Rear-Set Tight CRT Display Hood** | `~560 mm` | `Y = 136..256 mm` | `66..270 mm` above desk | Moved back for ideal ~500 mm viewing distance & reduced dead space; houses 1.5× OLED, 1.5× Pepper's Ghost, and 1.5× vertical e-paper |
+| **Dropped Ergo Deck** | `~484 mm` alcove | tucked **partly under desk** | `~90 mm` below desk surface | Real-scale PC QWERTY split ergo halves (`18 mm` pitch, `+15°` inner tenting), center glass touchpad, plus **right-side 34 mm trackball + 26 mm rotary dial above it** |
 
 ---
 

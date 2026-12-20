@@ -1,0 +1,65 @@
+# cdock — Slimmed-Down 3D Haptic Stylus (Standalone Close-Up)
+# ~110mm long x 14.5mm max belly dia (slimmed down from 22mm while still fitting slim LiPo + BLE/IMU + 8mm LRA)
+# Low-profile asymmetric 3-axis IR orientation tail-fins for unambiguous 6-DOF roll/pitch/yaw tracking
+units("mm")
+
+_pen_prof = [
+  (0.0,   0.0),
+  (2.4,   1.5),
+  (3.8,   6.0),
+  (5.0,  16.0),   # sleek tapered nose
+  (5.6,  28.0),   # tripod finger grip zone (~11.2mm dia)
+  (6.2,  42.0),
+  (7.0,  58.0),   # gentle swell for slim battery & electronics
+  (7.25, 74.0),   # max belly dia = 14.5mm
+  (7.0,  90.0),
+  (6.2, 102.0),
+  (4.4, 108.0),
+  (0.0, 110.0)
+]
+
+pen_body = revolve(_pen_prof, segs=64)
+  | cut(sphere(13, segs=24, rings=12), at=(17.6, 0, 32))
+  | cut(sphere(13, segs=24, rings=12), at=(-8.8, 15.24, 32))
+  | cut(sphere(13, segs=24, rings=12), at=(-8.8, -15.24, 32))
+  | smooth(angle=55)
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.32)
+
+pen_nib = cone(1.0, 3.2, 6.5, segs=36)
+  | move(0, 0, -2.0)
+  | mat("steel_blue", color=(0.30, 0.43, 0.56), metallic=0.35, roughness=0.32)
+
+thumb_btn = box(4.0, 2.2, 15.0)
+  | bevel("all", 0.9, segs=3)
+  | move(0, -6.2, 42)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.38)
+
+collar_ring = torus(7.1, 0.6, segs=48, rings=14)
+  | move(0, 0, 58)
+  | mat("teal", color=(0.12, 0.64, 0.64), roughness=0.30)
+
+# Sleek low-profile asymmetric 3-axis IR orientation tail-fins
+_dorsal_fin = box(3.6, 15.0, 20.0) | bevel("all", 1.5, segs=3) | rot(-18, 0, 0) | move(0, 11.5, 96)
+_wing_l     = box(13.0, 3.4, 14.0) | bevel("all", 1.3, segs=3) | rot(0, -14, 0) | move(-10.5, 2.5, 94)
+_wing_r     = box(9.5,  3.4, 11.5) | bevel("all", 1.3, segs=3) | rot(0,  18, 0) | move(  8.8,-2.0, 91)
+
+tracking_fins = _dorsal_fin | add(_wing_l) | add(_wing_r)
+  | smooth(angle=50)
+  | mat("white_hull", color=(0.94, 0.94, 0.92), roughness=0.34)
+
+fin_trim = box(4.2, 11.5, 2.4)
+  | bevel("all", 0.9, segs=3)
+  | rot(-18, 0, 0)
+  | move(0, 11.5, 104)
+  | mat("steel_blue", color=(0.34, 0.48, 0.62), roughness=0.35)
+
+ir_dots = sphere(1.4, segs=18, rings=10) | move(  0.0,  18.5, 101.0)
+  | add(sphere(1.4, segs=18, rings=10)   | move(  0.0,  14.5,  90.0))
+  | add(sphere(1.4, segs=18, rings=10)   | move(-16.5,   2.5,  95.5))
+  | add(sphere(1.4, segs=18, rings=10)   | move( 13.0,  -2.0,  92.5))
+  | add(sphere(1.4, segs=18, rings=10)   | move(  0.0,   0.0, 110.2))
+  | add(sphere(1.4, segs=18, rings=10)   | move( -5.8,   4.5,  72.0))
+  | mat("ir_dot", color=(0.24, 0.36, 0.48), metallic=0.85, roughness=0.12)
+
+pogo_1 = cyl(1.3, 0.8, segs=24) | rot(90, 0, 0) | move(0, -7.1, 68) | mat("gold", color=(0.82, 0.68, 0.28), metallic=0.9, roughness=0.2)
+pogo_2 = cyl(1.3, 0.8, segs=24) | rot(90, 0, 0) | move(0, -7.1, 80) | mat("gold", color=(0.82, 0.68, 0.28), metallic=0.9, roughness=0.2)
