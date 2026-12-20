@@ -8,8 +8,9 @@ A modular, cassette-futurist desktop I/O console / control deck combining:
 
 ![cdock v14 isometric render with column-staggered Sofle/Lily58 QWERTY keyboard](cdock_helm_v14_iso.png)
 
-## Design Document
-See [DESIGN.md](DESIGN.md) for the full architecture, dimensions, optical layout, clamping mechanism, haptic controllers, and open design questions.
+## Design Document & BOM
+- [DESIGN.md](DESIGN.md) — Full architecture, dimensions, optical layout, clamping mechanism, haptic controllers, and open design questions.
+- [BOM.md](BOM.md) — Preliminary Bill of Materials and cost breakdown (displays, electronics, inputs, and hybrid SLA/Nylon/steel enclosure).
 
 ## CAD Models (`Sculta`)
 Models are written in [Sculta-Pipe](https://github.com/wrong-nebula/sculta) (`.sculta`) and exported to `.glb` + 4-view / isometric `.png` renders:
